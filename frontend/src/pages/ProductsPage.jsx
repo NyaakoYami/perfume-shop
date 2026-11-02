@@ -1,3 +1,3 @@
-const ProductsPage = () => <h1>Products Page</h1>;
+const ProductsPage = () => <h1>Nước hoa</h1>;
 
 export default ProductsPage;

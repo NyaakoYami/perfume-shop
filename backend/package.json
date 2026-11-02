@@ -4,7 +4,11 @@
   "main": "index.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "dev": "nodemon src/server.js",
+    "seed": "node src/seeders/seed.js",
+    "seed:catalog": "node src/seeders/catalogSeeder.js",
+    "verify:seed": "node src/seeders/verifySeed.js",
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",

@@ -1,3 +1,8 @@
-const HomePage = () => <h1>E-commerce Home Page</h1>;
+const HomePage = () => (
+  <main>
+    <h1>Yami Perfume</h1>
+    <p>Khám phá hương thơm dành riêng cho dấu ấn của bạn.</p>
+  </main>
+);
 
 export default HomePage;
