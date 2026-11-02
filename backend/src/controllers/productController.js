@@ -38,7 +38,7 @@ const changeStatus = async (req, res) => {
 };
 const remove = async (req, res) => {
   await service.changeStatus(parseId(req.params.id), "DISCONTINUED");
-  res.json({ success: true, message: "Đã ngừng kinh doanh sản phẩm" });
+  res.json({ success: true, message: "Sản phẩm đã ngừng kinh doanh" });
 };
 module.exports = {
   listPublic,

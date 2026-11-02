@@ -5,28 +5,28 @@ const withTransaction = require("../utils/withTransaction");
 const { categoryBody, productBody } = require("../utils/catalogValidation");
 
 const categorySeeds = [
-  ["B5 Điện thoại", "b5-dien-thoai", "ACTIVE"],
-  ["B5 Laptop", "b5-laptop", "ACTIVE"],
-  ["B5 Phụ kiện", "b5-phu-kien", "ACTIVE"],
+  ["B5 Nước hoa nam", "b5-nuoc-hoa-nam", "ACTIVE"],
+  ["B5 Nước hoa nữ", "b5-nuoc-hoa-nu", "ACTIVE"],
+  ["B5 Nước hoa unisex", "b5-nuoc-hoa-unisex", "ACTIVE"],
   ["B5 Danh mục ẩn", "b5-danh-muc-an", "INACTIVE"]
 ];
 
 const samples = [
-  ["B5-PHONE-01", "B5 Điện thoại A1", "b5-dien-thoai", "B5 Aurora", "5000000.00", "4500000.00", 5, "ACTIVE"],
-  ["B5-PHONE-02", "B5 Điện thoại N1", "b5-dien-thoai", "B5 Nova", "7000000.00", "7000000.00", 0, "ACTIVE"],
-  ["B5-PHONE-03", "B5 Điện thoại A2", "b5-dien-thoai", "B5 Aurora", "10000000.00", "9000000.00", 8, "ACTIVE"],
-  ["B5-PHONE-04", "B5 Điện thoại N2", "b5-dien-thoai", "B5 Nova", "12000000.00", "11000000.00", 2, "ACTIVE"],
-  ["B5-LAPTOP-01", "B5 Laptop A1", "b5-laptop", "B5 Aurora", "15000000.00", "14000000.00", 3, "ACTIVE"],
-  ["B5-LAPTOP-02", "B5 Laptop N1", "b5-laptop", "B5 Nova", "20000000.00", "18000000.00", 0, "ACTIVE"],
-  ["B5-LAPTOP-03", "B5 Laptop A2", "b5-laptop", "B5 Aurora", "18000000.00", "18000000.00", 7, "ACTIVE"],
-  ["B5-LAPTOP-04", "B5 Laptop N2", "b5-laptop", "B5 Nova", "25000000.00", "24000000.00", 4, "ACTIVE"],
-  ["B5-ACC-01", "B5 Chuột A1", "b5-phu-kien", "B5 Aurora", "300000.00", "250000.00", 20, "ACTIVE"],
-  ["B5-ACC-02", "B5 Tai nghe N1", "b5-phu-kien", "B5 Nova", "500000.00", "500000.00", 0, "ACTIVE"],
-  ["B5-ACC-03", "B5 Bàn phím A1", "b5-phu-kien", "B5 Aurora", "1000000.00", "800000.00", 10, "ACTIVE"],
-  ["B5-ACC-04", "B5 Đế laptop", "b5-phu-kien", null, "800000.00", "800000.00", 6, "ACTIVE"],
-  ["B5-HIDDEN-01", "B5 Sản phẩm ẩn", "b5-phu-kien", "B5 Aurora", "100000.00", "90000.00", 1, "INACTIVE"],
-  ["B5-STOP-01", "B5 Ngừng kinh doanh", "b5-phu-kien", "B5 Nova", "100000.00", "90000.00", 1, "DISCONTINUED"],
-  ["B5-HIDDENCAT-01", "B5 Thuộc danh mục ẩn", "b5-danh-muc-an", "B5 Aurora", "100000.00", "90000.00", 1, "ACTIVE"]
+  ["B5-MEN-01", "B5 Gỗ Tuyết Tùng", "b5-nuoc-hoa-nam", "B5 Yami Atelier", "5000000.00", "4500000.00", 5, "ACTIVE"],
+  ["B5-MEN-02", "B5 Cam Bergamot", "b5-nuoc-hoa-nam", "B5 Maison Sillage", "7000000.00", "7000000.00", 0, "ACTIVE"],
+  ["B5-MEN-03", "B5 Hổ Phách Đen", "b5-nuoc-hoa-nam", "B5 Yami Atelier", "10000000.00", "9000000.00", 8, "ACTIVE"],
+  ["B5-MEN-04", "B5 Biển Xanh", "b5-nuoc-hoa-nam", "B5 Maison Sillage", "12000000.00", "11000000.00", 2, "ACTIVE"],
+  ["B5-WOMEN-01", "B5 Hoa Nhài Trắng", "b5-nuoc-hoa-nu", "B5 Yami Atelier", "15000000.00", "14000000.00", 3, "ACTIVE"],
+  ["B5-WOMEN-02", "B5 Hoa Hồng Mẫu Đơn", "b5-nuoc-hoa-nu", "B5 Maison Sillage", "20000000.00", "18000000.00", 0, "ACTIVE"],
+  ["B5-WOMEN-03", "B5 Vani Mịn Màng", "b5-nuoc-hoa-nu", "B5 Yami Atelier", "18000000.00", "18000000.00", 7, "ACTIVE"],
+  ["B5-WOMEN-04", "B5 Hoa Diên Vĩ", "b5-nuoc-hoa-nu", "B5 Maison Sillage", "25000000.00", "24000000.00", 4, "ACTIVE"],
+  ["B5-UNISEX-01", "B5 Trà Xanh Tinh Khiết", "b5-nuoc-hoa-unisex", "B5 Yami Atelier", "300000.00", "250000.00", 20, "ACTIVE"],
+  ["B5-UNISEX-02", "B5 Gỗ Đàn Hương", "b5-nuoc-hoa-unisex", "B5 Maison Sillage", "500000.00", "500000.00", 0, "ACTIVE"],
+  ["B5-UNISEX-03", "B5 Xạ Hương Dịu Êm", "b5-nuoc-hoa-unisex", "B5 Yami Atelier", "1000000.00", "800000.00", 10, "ACTIVE"],
+  ["B5-UNISEX-04", "B5 Hoa Cam Và Gỗ", "b5-nuoc-hoa-unisex", null, "800000.00", "800000.00", 6, "ACTIVE"],
+  ["B5-HIDDEN-01", "B5 Hương Hoa Bí Mật", "b5-nuoc-hoa-unisex", "B5 Yami Atelier", "100000.00", "90000.00", 1, "INACTIVE"],
+  ["B5-STOP-01", "B5 Hương Da Thuộc", "b5-nuoc-hoa-unisex", "B5 Maison Sillage", "100000.00", "90000.00", 1, "DISCONTINUED"],
+  ["B5-HIDDENCAT-01", "B5 Nước hoa thuộc danh mục ẩn", "b5-danh-muc-an", "B5 Yami Atelier", "100000.00", "90000.00", 1, "ACTIVE"]
 ];
 
 const seedSearch = async () => {
@@ -61,7 +61,7 @@ const seedSearch = async () => {
         categoryIds.set(slug, id);
       }
 
-      for (const name of ["B5 Aurora", "B5 Nova"]) {
+      for (const name of ["B5 Yami Atelier", "B5 Maison Sillage"]) {
         const [rows] = await db.execute(
           "SELECT id FROM brands WHERE name = ?",
           [name]
@@ -95,6 +95,9 @@ const seedSearch = async () => {
           sku,
           name,
           slug: sku.toLowerCase(),
+          short_description: "Nước hoa tuyển chọn từ Yami Perfume",
+          description:
+            "Hương thơm lưu dấu cá tính, được tuyển chọn dành riêng cho Yami Perfume.",
           original_price: original,
           sale_price: sale,
           stock_quantity: stock,

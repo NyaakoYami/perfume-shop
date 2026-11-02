@@ -2,7 +2,7 @@ const authorize = (...roles) => (req, res, next) => {
   if (!req.user) {
     return res.status(401).json({
       success: false,
-      message: "Cần đăng nhập"
+      message: "Đăng nhập đi bạn ơi"
     });
   }
   if (!roles.includes(req.user.role)) {
