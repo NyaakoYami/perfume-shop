@@ -44,6 +44,7 @@ const lock = async (id, db) => {
 
 const values = (data) => [
   data.category_id,
+  data.brand_id ?? null,
   data.sku,
   data.name,
   data.slug,
@@ -61,7 +62,7 @@ const insert = async (data, db) => {
     `INSERT INTO products
     (category_id, brand_id, sku, name, slug, short_description, description,
     original_price, sale_price, stock_quantity, thumbnail, status)
-    VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     values(data)
   );
   return result.insertId;
@@ -69,8 +70,8 @@ const insert = async (data, db) => {
 
 const update = async (id, data, db) => {
   await db.execute(
-    `UPDATE products SET category_id = ?, sku = ?, name = ?, slug = ?,
-    short_description = ?, description = ?, original_price = ?,
+    `UPDATE products SET category_id = ?, brand_id = ?, sku = ?, name = ?,
+    slug = ?, short_description = ?, description = ?, original_price = ?,
     sale_price = ?, stock_quantity = ?, thumbnail = ?, status = ?
     WHERE id = ?`,
     [...values(data), id]

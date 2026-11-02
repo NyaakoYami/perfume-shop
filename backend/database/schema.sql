@@ -33,6 +33,15 @@ CREATE TABLE IF NOT EXISTS categories (
     FOREIGN KEY (parent_id) REFERENCES categories(id)
 );
 
+CREATE TABLE IF NOT EXISTS brands (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL UNIQUE,
+  description TEXT NULL,
+  logo_url VARCHAR(500) NULL,
+  status ENUM('ACTIVE', 'INACTIVE') NOT NULL DEFAULT 'ACTIVE',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS products (
   id INT AUTO_INCREMENT PRIMARY KEY,
   category_id INT NOT NULL,
@@ -53,6 +62,8 @@ CREATE TABLE IF NOT EXISTS products (
     ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_products_category
     FOREIGN KEY (category_id) REFERENCES categories(id),
+  CONSTRAINT fk_products_brand
+    FOREIGN KEY (brand_id) REFERENCES brands(id),
   INDEX idx_products_category_status (category_id, status)
 );
 

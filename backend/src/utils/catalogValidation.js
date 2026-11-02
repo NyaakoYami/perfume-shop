@@ -85,6 +85,7 @@ const categoryBody = (body) => {
 const productBody = (body) => {
   const fields = [
     "category_id",
+    "brand_id",
     "sku",
     "name",
     "slug",
@@ -110,6 +111,16 @@ const productBody = (body) => {
   if (typeof body.category_id !== "number") {
     fail(400, "category_id phải là số nguyên dương");
   }
+  const brandId =
+    body.brand_id === undefined || body.brand_id === null
+      ? null
+      : body.brand_id;
+  if (brandId !== null && typeof brandId !== "number") {
+    fail(400, "brand_id phải là number hoặc null");
+  }
+  if (brandId !== null) {
+    parseId(brandId);
+  }
   if (!Array.isArray(body.images) || body.images.length > 10) {
     fail(400, "images phải là mảng, tối đa 10 URL");
   }
@@ -122,6 +133,7 @@ const productBody = (body) => {
   }
   return {
     category_id: parseId(body.category_id),
+    brand_id: brandId === null ? null : parseId(brandId),
     sku: text(body.sku, 50, "sku"),
     name: text(body.name, 255, "name"),
     slug: slug(body.slug, 255),

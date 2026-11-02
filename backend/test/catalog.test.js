@@ -4,7 +4,9 @@ const jwt = require("jsonwebtoken");
 const app = require("../src/app");
 const users = require("../src/models/userModel");
 const categories = require("../src/models/categoryModel");
+const brands = require("../src/models/brandModel");
 const products = require("../src/models/productModel");
+const productSearch = require("../src/models/productSearchModel");
 const productService = require("../src/services/productService");
 const validation = require("../src/utils/catalogValidation");
 
@@ -25,8 +27,10 @@ test("catalog API separates public and management access", async () => {
     categoryInsert: categories.insert,
     categoryUpdate: categories.update,
     categoryRemove: categories.remove,
+    brandList: brands.listPublic,
     productList: products.list,
     productFind: products.find,
+    productSearch: productSearch.search,
     save: productService.save,
     changeStatus: productService.changeStatus
   };
@@ -99,11 +103,28 @@ test("catalog API separates public and management access", async () => {
     }
     return categoryRows.has(id) ? 1 : 0;
   };
+  brands.listPublic = async () => [
+    { id: 8, name: "Yami Atelier", status: "ACTIVE" }
+  ];
   products.list = async (management = false) => {
     productListModes.push(management);
     return management
       ? [...productRows.values()]
       : [...productRows.values()].filter((item) => item.status === "ACTIVE");
+  };
+  productSearch.search = async (query) => {
+    const data = await products.list(false);
+    return {
+      data,
+      pagination: {
+        page: query.page,
+        limit: query.limit,
+        total: data.length,
+        totalPages: data.length ? 1 : 0,
+        hasNextPage: false,
+        hasPreviousPage: false
+      }
+    };
   };
   products.find = async (id, management = false) => {
     const item = productRows.get(id);
@@ -167,6 +188,9 @@ test("catalog API separates public and management access", async () => {
       [1]
     );
     assert.deepEqual(categoryListModes, [false, false]);
+    const publicBrands = await request("/api/brands");
+    assert.equal(publicBrands.status, 200);
+    assert.equal((await publicBrands.json()).data[0].name, "Yami Atelier");
 
     const hiddenCategory = await request("/api/categories/2");
     assert.equal(hiddenCategory.status, 404);
@@ -359,10 +383,12 @@ test("catalog API separates public and management access", async () => {
       update: original.categoryUpdate,
       remove: original.categoryRemove
     });
+    brands.listPublic = original.brandList;
     Object.assign(products, {
       list: original.productList,
       find: original.productFind
     });
+    productSearch.search = original.productSearch;
     Object.assign(productService, {
       save: original.save,
       changeStatus: original.changeStatus
@@ -385,6 +411,19 @@ test("catalog validation rejects unsafe values and compares decimal prices exact
     status: "ACTIVE",
     images: []
   };
+  const validBase = { ...base, sale_price: "9999999999999.98" };
+  assert.equal(
+    validation.productBody({ ...validBase, brand_id: null }).brand_id,
+    null
+  );
+  assert.equal(
+    validation.productBody({ ...validBase, brand_id: 12 }).brand_id,
+    12
+  );
+  assert.throws(
+    () => validation.productBody({ ...validBase, brand_id: "12" }),
+    { statusCode: 400 }
+  );
   assert.throws(() => validation.productBody(base), { statusCode: 400 });
   assert.throws(
     () => validation.productBody({ ...base, original_price: -1 }),
