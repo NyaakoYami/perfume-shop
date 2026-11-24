@@ -9,7 +9,7 @@
 
 | Buổi | Nội dung | Người làm | Trạng thái code | Đã kiểm tra | Ghi chú |
 |---|---|---|---|---|---|
-| 01 | Setup monorepo, Express, Vite, Axios, Router, `.gitignore`, VS Code | Chính | ✅ Hoàn thành | ✅ Backend khởi động, frontend build | Thư mục chưa là Git repo – cần `git init`/push |
+| 01 | Setup monorepo, Express, Vite, Axios, Router, `.gitignore`, VS Code, Git/GitHub | Chính | ✅ Hoàn thành | ✅ Backend khởi động, frontend build | Đã push lên github.com/NyaakoYami/perfume-shop (nhánh `main`) |
 | 02 | Phân tích CSDL, `schema.sql` đủ 23 bảng (PK, FK, UNIQUE, CHECK) | Chính | ✅ Hoàn thành | ⚠️ Chưa chạy trên MySQL | Máy hiện chưa cài MySQL |
 | 03 | Seeder vai trò + 4 tài khoản, đăng ký/đăng nhập JWT, hồ sơ, `requireAuth`, `authorize` | Chính | ✅ Hoàn thành | ✅ Unit test validation, 401/400 | Cần chạy `seed`, `verify:seed` trên MySQL |
 | 04 | CRUD danh mục, sản phẩm, bộ ảnh, ngừng/khôi phục, API quản lý, seeder catalog | Chính | ✅ Hoàn thành | ✅ Unit test validation | Seeder dùng dữ liệu nước hoa |
@@ -36,8 +36,8 @@ Giao diện Buổi 08–11 được chạy thử trên trình duyệt với mộ
 | 5 | Thử rollback (`THU_ROLLBACK_...`), 2 Customer cùng mua hàng cuối, hủy + SUCCESS đồng thời | 04, 06, 07 |
 | 6 | Chạy lại toàn bộ luồng giao diện với backend thật | 09–11 |
 | 7 | Viết `docs/test-results.md`, `docs/database-design.md` (kết quả SHOW TABLES/SHOW CREATE TABLE), `docs/project-plan.md`, chụp ảnh desktop/mobile | 02, 06–11 |
-| 8 | `git init`, tạo nhánh `develop`/`feature/*`, commit, push GitHub, tạo Pull Request | 01 |
-| 9 | Xóa file thừa của bản cũ: thư mục `src/` ở gốc, `frontend/src/contexts/AuthContext.jsx`, `frontend/src/hooks/useAuth.js` | – |
+| 8 | Tạo nhánh `develop`/`feature/*` và làm việc qua Pull Request (đã `git init` và push `main`) | 01 |
+| 9 | Thay MariaDB của XAMPP bằng MySQL 8.0.16+ (tài liệu yêu cầu MySQL 8; XAMPP hiện là MariaDB 10.11) | 02 |
 | 10 | Điền checklist cuối mỗi tài liệu (tên: Chính) và ghi ngày hoàn tất | 01–11 |
 
 ### 2.2. Các buổi tiếp theo (chưa bắt đầu)
