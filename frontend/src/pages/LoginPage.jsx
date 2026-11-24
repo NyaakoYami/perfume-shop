@@ -1,3 +1,5 @@
-const LoginPage = () => <h1>Đăng nhập Yami Perfume</h1>;
+import AuthForm from "../components/common/AuthForm";
+
+const LoginPage = () => <AuthForm />;
 
 export default LoginPage;

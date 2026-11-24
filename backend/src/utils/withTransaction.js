@@ -1,4 +1,5 @@
 const pool = require("../config/database");
+
 const withTransaction = async (work) => {
   const connection = await pool.getConnection();
   try {
@@ -13,4 +14,5 @@ const withTransaction = async (work) => {
     connection.release();
   }
 };
+
 module.exports = withTransaction;

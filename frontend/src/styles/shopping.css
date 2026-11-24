@@ -1,0 +1,50 @@
+/* Buổi 11 - bộ lọc sản phẩm và giỏ hàng. */
+.shopping-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+
+.shopping-filters label, .cart-controls label {
+  display: grid;
+  gap: .4rem;
+  min-width: 0;
+}
+
+.shopping-filters input, .shopping-filters select, .cart-controls input {
+  width: 100%;
+  min-width: 0;
+  padding: .6rem;
+  box-sizing: border-box;
+  font: inherit;
+}
+
+.cart-item {
+  display: grid;
+  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.cart-item h2 { font-size: 1.1rem; }
+
+.cart-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: .75rem;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.cart-controls input { max-width: 9rem; }
+
+.cart-summary { margin-block: 1.5rem; }
+
+@media (max-width: 600px) {
+  .cart-item { grid-template-columns: 1fr; }
+}

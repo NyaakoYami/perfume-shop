@@ -21,12 +21,11 @@ const verifySeed = async () => {
     }
 
     for (const user of rows) {
-      const matches = await bcrypt.compare("Demo@123", user.password_hash);
-      if (
-        !matches ||
-        user.role !== expectedRoles.get(user.email) ||
-        user.status !== "ACTIVE"
-      ) {
+      const matches = await bcrypt.compare(
+        "Demo@123", user.password_hash
+      );
+      if (!matches || user.role !== expectedRoles.get(user.email)
+        || user.status !== "ACTIVE") {
         throw new Error(`Tài khoản chưa đúng: ${user.email}`);
       }
       console.log(`OK: ${user.email} - ${user.role}`);

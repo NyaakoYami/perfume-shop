@@ -1,15 +1,13 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const users = require("../models/userModel");
-const validation = require("../utils/authValidation");
+const v = require("../utils/authValidation");
 
 const register = async (req, res, next) => {
   try {
-    if (!validation.validRegister(req.body)) {
-      return res.status(400).json({
-        success: false,
-        message: "Kiểm tra họ tên, email, điện thoại và mật khẩu"
-      });
+    if (!v.validRegister(req.body)) {
+      return res.status(400).json({ success: false,
+        message: "Kiểm tra họ tên, email, điện thoại và mật khẩu" });
     }
 
     const data = {
@@ -17,8 +15,8 @@ const register = async (req, res, next) => {
       email: req.body.email.trim().toLowerCase(),
       phone: req.body.phone.trim()
     };
-    const passwordHash = await bcrypt.hash(req.body.password, 12);
-    const user = await users.createCustomer(data, passwordHash);
+    const hash = await bcrypt.hash(req.body.password, 12);
+    const user = await users.createCustomer(data, hash);
     return res.status(201).json({ success: true, data: user });
   } catch (error) {
     return next(error);
@@ -27,46 +25,36 @@ const register = async (req, res, next) => {
 
 const login = async (req, res, next) => {
   try {
-    if (!validation.validLogin(req.body)) {
-      return res.status(400).json({
-        success: false,
-        message: "Email hoặc mật khẩu không đúng định dạng"
-      });
+    if (!v.validLogin(req.body)) {
+      return res.status(400).json({ success: false,
+        message: "Email hoặc mật khẩu không đúng định dạng" });
     }
 
-    const email = req.body.email.trim().toLowerCase();
-    const user = await users.findForLogin(email);
-    const matches =
-      user && (await bcrypt.compare(req.body.password, user.password_hash));
-
+    const user = await users.findForLogin(
+      req.body.email.trim().toLowerCase());
+    const matches = user && await bcrypt.compare(
+      req.body.password, user.password_hash);
     if (!matches) {
-      return res.status(401).json({
-        success: false,
-        message: "Email hoặc mật khẩu không đúng"
-      });
+      return res.status(401).json({ success: false,
+        message: "Email hoặc mật khẩu không đúng" });
     }
     if (user.status !== "ACTIVE") {
-      return res.status(403).json({
-        success: false,
-        message: "Tài khoản không được phép truy cập"
-      });
+      return res.status(403).json({ success: false,
+        message: "Tài khoản không được phép truy cập" });
     }
 
     const secret = process.env.JWT_SECRET;
-    if (!secret || Buffer.byteLength(secret, "utf8") < 32) {
+    if (!secret || Buffer.byteLength(secret) < 32) {
       throw new Error("JWT_SECRET must contain at least 32 bytes");
     }
 
     const accessToken = jwt.sign({}, secret, {
-      algorithm: "HS256",
-      subject: String(user.id),
-      expiresIn: "1h"
+      algorithm: "HS256", subject: String(user.id), expiresIn: "1h"
     });
-    const { password_hash: passwordHash, ...profile } = user;
-    return res.json({
-      success: true,
-      data: { accessToken, tokenType: "Bearer", expiresIn: 3600, user: profile }
-    });
+    const { password_hash: _hash, ...profile } = user;
+    return res.json({ success: true,
+      data: { accessToken, tokenType: "Bearer",
+        expiresIn: 3600, user: profile } });
   } catch (error) {
     return next(error);
   }

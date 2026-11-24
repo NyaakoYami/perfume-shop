@@ -1,20 +1,21 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "main": "index.js",
+  "private": true,
+  "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "seed": "node src/seeders/seed.js",
+    "verify:seed": "node src/seeders/verifySeed.js",
     "seed:catalog": "node src/seeders/catalogSeeder.js",
     "seed:search": "node src/seeders/searchSeeder.js",
-    "verify:seed": "node src/seeders/verifySeed.js",
+    "seed:checkout": "node src/seeders/checkoutSeeder.js",
+    "seed:payment": "node src/seeders/paymentSeeder.js",
     "test": "node --test"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "Yami Perfume REST API - Node.js + Express + MySQL",
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",

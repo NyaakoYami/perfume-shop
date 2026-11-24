@@ -1,0 +1,72 @@
+/* Buổi 10 - danh sách và chi tiết sản phẩm. */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
+}
+
+.catalog-card {
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: .6rem;
+  overflow-wrap: anywhere;
+}
+
+.catalog-card h2 {
+  font-size: 1rem;
+  margin-top: .75rem;
+}
+
+.catalog-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border-radius: .4rem;
+  background: #f8f5f7;
+}
+
+.image-missing {
+  display: grid;
+  place-items: center;
+}
+
+.product-price del {
+  color: var(--muted);
+}
+
+.catalog-detail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.catalog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  margin-block: 1rem;
+}
+
+.product-description {
+  white-space: pre-line;
+}
+
+.catalog-button {
+  border: 0;
+  cursor: pointer;
+}
+
+.catalog-button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+@media (max-width: 600px) {
+  .catalog-detail {
+    grid-template-columns: 1fr;
+  }
+}

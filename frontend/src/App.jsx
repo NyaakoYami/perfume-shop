@@ -1,10 +1,5 @@
-import { BrowserRouter } from "react-router-dom";
-import AppRoutes from "./routes/AppRoutes.jsx";
+import AppRoutes from "./routes/AppRoutes";
 
-const App = () => (
-  <BrowserRouter>
-    <AppRoutes />
-  </BrowserRouter>
-);
+const App = () => <AppRoutes />;
 
 export default App;

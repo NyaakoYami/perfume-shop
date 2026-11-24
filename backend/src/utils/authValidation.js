@@ -1,42 +1,31 @@
-const isObject = (value) =>
-  value !== null && typeof value === "object" && !Array.isArray(value);
+const isObject = (v) => v !== null &&
+  typeof v === "object" && !Array.isArray(v);
 
-const onlyKeys = (value, keys) =>
-  isObject(value) && Object.keys(value).every((key) => keys.includes(key));
+const onlyKeys = (v, keys) => isObject(v) &&
+  Object.keys(v).every((key) => keys.includes(key));
 
-const validName = (value) =>
-  typeof value === "string" &&
-  value.trim().length > 0 &&
-  value.trim().length <= 100;
+const validName = (v) => typeof v === "string" &&
+  v.trim().length > 0 && v.trim().length <= 100;
 
-const validEmail = (value) =>
-  typeof value === "string" &&
-  value.trim().length <= 255 &&
-  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+const validEmail = (v) => typeof v === "string" &&
+  v.trim().length <= 255 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 
-const validPhone = (value) =>
-  typeof value === "string" && /^\+?[0-9]{10,15}$/.test(value.trim());
+const validPhone = (v) => typeof v === "string" &&
+  /^\+?[0-9]{10,15}$/.test(v.trim());
 
-const validPassword = (value) =>
-  typeof value === "string" &&
-  value.length >= 8 &&
-  Buffer.byteLength(value, "utf8") <= 72;
+const validPassword = (v) => typeof v === "string" &&
+  v.length >= 8 && Buffer.byteLength(v, "utf8") <= 72;
 
-const validRegister = (body) =>
-  onlyKeys(body, ["full_name", "email", "phone", "password"]) &&
-  validName(body.full_name) &&
-  validEmail(body.email) &&
-  validPhone(body.phone) &&
-  validPassword(body.password);
+const validRegister = (b) =>
+  onlyKeys(b, ["full_name", "email", "phone", "password"]) &&
+  validName(b.full_name) && validEmail(b.email) &&
+  validPhone(b.phone) && validPassword(b.password);
 
-const validLogin = (body) =>
-  onlyKeys(body, ["email", "password"]) &&
-  validEmail(body.email) &&
-  validPassword(body.password);
+const validLogin = (b) => onlyKeys(b, ["email", "password"]) &&
+  validEmail(b.email) && validPassword(b.password);
 
-const validProfile = (body) =>
-  onlyKeys(body, ["full_name", "phone"]) &&
-  validName(body.full_name) &&
-  (body.phone === null || validPhone(body.phone));
+const validProfile = (b) => onlyKeys(b, ["full_name", "phone"]) &&
+  validName(b.full_name) &&
+  (b.phone === null || validPhone(b.phone));
 
 module.exports = { validRegister, validLogin, validProfile };

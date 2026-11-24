@@ -1,41 +1,36 @@
-const errorHandler = (error, req, res, next) => {
-  if (res.headersSent) {
-    return next(error);
-  }
+const errorHandler = (err, req, res, next) => {
+  if (res.headersSent) return next(err);
 
-  const send = (status, message) =>
-    res.status(status).json({ success: false, message });
+  const send = (status, message) => res.status(status).json({
+    success: false, message
+  });
 
-  if (error.type === "entity.parse.failed") {
+  if (err.type === "entity.parse.failed") {
     return send(400, "JSON không hợp lệ");
   }
-  if (error.code === "ER_DUP_ENTRY") {
-    return send(
-      409,
-      "Giá trị duy nhất đã tồn tại: kiểm tra email, phone, SKU, slug"
-    );
-  }
-  if (
-    error.code === "ER_ROW_IS_REFERENCED_2" ||
-    error.code === "ER_ROW_IS_REFERENCED"
-  ) {
-    return send(409, "Dữ liệu đang được tham chiếu, không thể xóa");
-  }
-  if (
-    error.code === "ER_NO_REFERENCED_ROW_2" ||
-    error.code === "ER_NO_REFERENCED_ROW"
-  ) {
-    return send(400, "Dữ liệu tham chiếu không tồn tại");
-  }
-  if (
-    Number.isInteger(error.statusCode) &&
-    error.statusCode >= 400 &&
-    error.statusCode < 500
-  ) {
-    return send(error.statusCode, error.message);
+
+  if (err.code === "ER_DUP_ENTRY") {
+    return send(409, "Giá trị duy nhất đã tồn tại: kiểm tra email, phone, SKU, slug");
   }
 
-  console.error(error);
+  if (err.code === "ER_ROW_IS_REFERENCED_2") {
+    return send(409, "Dữ liệu đang được tham chiếu, không thể xóa");
+  }
+
+  if (err.code === "ER_NO_REFERENCED_ROW_2") {
+    return send(400, "Dữ liệu tham chiếu không tồn tại");
+  }
+
+  if (Number.isInteger(err.statusCode) &&
+    err.statusCode >= 400 && err.statusCode < 500) {
+    return send(err.statusCode, err.message);
+  }
+
+  if (["ER_LOCK_DEADLOCK", "ER_LOCK_WAIT_TIMEOUT"].includes(err.code)) {
+    return send(503, "Dữ liệu đang được xử lý, hãy kiểm tra lại trước khi thử lại");
+  }
+
+  console.error(err);
   return send(500, "Lỗi hệ thống");
 };
 
