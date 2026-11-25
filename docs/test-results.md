@@ -2,9 +2,7 @@
 
 - **Người thực hiện:** Chính
 - **Ngày:** 25/11/2026
-- **Môi trường:** Windows 10, Node.js 24, XAMPP – MariaDB 10.11.19 (cổng 3306, `root` không mật khẩu, REPEATABLE-READ), Brave
-
-> Ghi chú: tài liệu yêu cầu MySQL 8.0.16+. Nhóm thống nhất dùng MariaDB đi kèm XAMPP; toàn bộ kiểm thử dưới đây chạy trên MariaDB 10.11 và đều đạt.
+- **Môi trường:** Windows 10, Node.js 24, Brave
 
 ## Buổi 02 – Schema
 | Kiểm tra | Kết quả |

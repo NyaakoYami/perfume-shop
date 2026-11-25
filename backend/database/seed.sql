@@ -1,5 +1,5 @@
 -- Vai trò nền. Tài khoản mẫu được tạo bằng `npm run seed` (Buổi 03) để băm mật khẩu bằng bcrypt.
--- FROM DUAL giúp câu lệnh chạy được trên cả MySQL 8 và MariaDB (XAMPP).
+-- FROM DUAL cho phép dùng WHERE NOT EXISTS mà không cần bảng nguồn (MySQL 8.0.16+).
 USE ecommerce_db;
 
 INSERT INTO roles (name, description)
