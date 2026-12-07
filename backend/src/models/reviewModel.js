@@ -75,5 +75,14 @@ const management = async (db, page, limit) => {
     pagination: { page, limit, has_next: rows.length > limit } };
 };
 
-module.exports = { publicProduct, list, purchase, existing, insert,
+const mine = async (db, userId, page, limit) => {
+  const [rows] = await db.execute(`SELECT id, product_id, order_item_id, rating,
+    title, content, status, moderation_reason, created_at, updated_at
+    FROM reviews WHERE user_id = ? ORDER BY id DESC LIMIT ? OFFSET ?`,
+  [userId, String(limit + 1), String((page - 1) * limit)]);
+  return { items: rows.slice(0, limit),
+    pagination: { page, limit, has_next: rows.length > limit } };
+};
+
+module.exports = { mine, publicProduct, list, purchase, existing, insert,
   lock, update, dependencies, remove, moderate, management };

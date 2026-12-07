@@ -9,7 +9,8 @@ const publicLinks = [
 
 const customerLinks = [
   { to: "/cart", label: "Giỏ hàng" },
-  { to: "/orders", label: "Đơn hàng" }
+  { to: "/orders", label: "Đơn hàng" },
+  { to: "/reviews", label: "Đánh giá của tôi" }
 ];
 
 const guestLinks = [
