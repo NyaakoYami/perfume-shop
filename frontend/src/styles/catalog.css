@@ -61,6 +61,20 @@
 .product-reviews { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-2xl); padding-block: var(--space-3xl); border-top: var(--rule-hair) solid var(--color-rule); }
 .product-reviews > :not(h2) { grid-column: 2; }
 .review-item { padding-block: var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); display: grid; gap: var(--space-2xs); }
+/* Ratings: five glyph stars, gold up to the average, the rest on the rule colour. */
+.rating { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2xs); margin: 0;
+  color: var(--color-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.rating-stars::before {
+  content: "\2605\2605\2605\2605\2605"; letter-spacing: 0.08em;
+  background: linear-gradient(90deg, var(--color-gold) calc(var(--rating, 0) / 5 * 100%), var(--color-rule) 0);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.rating-value { color: var(--color-ink); font-weight: 500; }
+.rating-link { width: fit-content; text-decoration: none; }
+.rating-link:hover .rating-count { text-decoration: underline; text-decoration-color: var(--color-accent); }
+.review-summary .rating { font-size: var(--text-lg); }
+.review-summary .rating-value { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 400; }
+.review-meta { color: var(--color-muted); font-size: var(--text-sm); }
 .review-item h3 { font-size: var(--text-lg); font-weight: var(--serif-small); }
 
 @media (max-width: 75rem) { .catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

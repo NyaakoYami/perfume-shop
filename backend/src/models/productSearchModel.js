@@ -52,7 +52,11 @@ const search = async (db, query) => {
     `SELECT p.id, p.category_id, c.name AS category_name,
     p.brand_id, b.name AS brand_name, p.sku, p.name, p.slug,
     p.original_price, p.sale_price, p.stock_quantity,
-    p.thumbnail, p.status, p.created_at
+    p.thumbnail, p.status, p.created_at,
+    (SELECT COUNT(*) FROM reviews r WHERE r.product_id = p.id
+      AND r.status = 'VISIBLE') AS review_count,
+    (SELECT ROUND(AVG(r.rating), 1) FROM reviews r WHERE r.product_id = p.id
+      AND r.status = 'VISIBLE') AS rating_average
     ${from} WHERE ${where}
     ORDER BY ${orderBy} LIMIT ? OFFSET ?`,
     [...params, String(query.limit), String(query.offset)]

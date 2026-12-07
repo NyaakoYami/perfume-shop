@@ -3,9 +3,9 @@ const categories = require("../models/categoryModel");
 const products = require("../models/productModel");
 const withTransaction = require("../utils/withTransaction");
 const { categoryBody, productBody } = require("../utils/catalogValidation");
-const data = require("../../database/orchard-products.json");
+const data = require("../../database/catalog-products.json");
 
-// Danh mục cửa hàng cho bộ dữ liệu orchard.vn (scripts/fetchOrchard.js).
+// Danh mục cửa hàng cho bộ dữ liệu sản phẩm (database/catalog-products.json).
 const categorySeeds = [
   ["nuoc-hoa-nam", "Nước hoa nam", "Hương gỗ, cay và tươi mát cho phái mạnh."],
   ["nuoc-hoa-nu", "Nước hoa nữ", "Hương hoa, trái cây và vani cho phái đẹp."],
@@ -14,19 +14,19 @@ const categorySeeds = [
   ["my-pham", "Mỹ phẩm chăm sóc da", "Dưỡng da và làm sạch từ Nhật Bản."]
 ];
 
-// Store API không công bố số tồn kho, chỉ có còn hàng/hết hàng:
+// Dữ liệu nguồn chỉ có còn hàng/hết hàng, không có số tồn kho:
 // gán một số cố định cho sản phẩm còn hàng để luồng giỏ hàng chạy được.
 const IN_STOCK_QUANTITY = 20;
 
-// --hide-demo: chuyển các sản phẩm mẫu (không phải ORC-) và danh mục mẫu
-// sang INACTIVE để cửa hàng chỉ hiển thị dữ liệu orchard.vn. Không xóa bản ghi nào.
+// --hide-demo: chuyển các sản phẩm mẫu (không phải YP-) và danh mục mẫu
+// sang INACTIVE để cửa hàng chỉ hiển thị bộ sản phẩm mới. Không xóa bản ghi nào.
 const hideDemo = process.argv.includes("--hide-demo");
 
-// --refresh-text: ghi lại mô tả của sản phẩm ORC- đã có từ file JSON mới nhất
-// (sau khi chạy lại fetch:orchard). Không đụng giá, tồn kho hay trạng thái.
+// --refresh-text: ghi lại mô tả của sản phẩm YP- đã có từ file JSON
+// Không đụng giá, tồn kho hay trạng thái.
 const refreshText = process.argv.includes("--refresh-text");
 
-const seedOrchard = async () => {
+const seedCatalog = async () => {
   try {
     if (process.env.NODE_ENV === "production") {
       throw new Error("Không chạy seeder demo trên production");
@@ -109,7 +109,7 @@ const seedOrchard = async () => {
       if (hideDemo) {
         const [result] = await db.execute(
           `UPDATE products SET status = 'INACTIVE'
-          WHERE sku NOT LIKE 'ORC-%' AND status = 'ACTIVE'`
+          WHERE sku NOT LIKE 'YP-%' AND status = 'ACTIVE'`
         );
         created.hidden = result.affectedRows;
         const slugs = categorySeeds.map(([slug]) => slug);
@@ -129,7 +129,7 @@ const seedOrchard = async () => {
       return created;
     });
 
-    console.log("Seed orchard.vn thành công:", counts);
+    console.log("Seed bộ sản phẩm thành công:", counts);
   } catch (error) {
     console.error("Seed thất bại:", error.message);
     process.exitCode = 1;
@@ -138,4 +138,4 @@ const seedOrchard = async () => {
   }
 };
 
-seedOrchard();
+seedCatalog();
