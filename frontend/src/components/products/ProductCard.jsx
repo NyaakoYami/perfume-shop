@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ProductImage, Price, Stock } from "./CatalogUI";
+import { ProductImage, Price, Rating, Stock } from "./CatalogUI";
 
 // Cả thẻ bấm được nhờ liên kết ở tiêu đề phủ lên thẻ (::after).
 const ProductCard = ({ product, as: Heading = "h2" }) => (
@@ -12,6 +12,7 @@ const ProductCard = ({ product, as: Heading = "h2" }) => (
       {product.category_name && (
         <p className="catalog-card-meta">{product.category_name}</p>
       )}
+      <Rating average={product.rating_average} count={product.review_count} compact />
       <Price product={product} />
       <Stock quantity={product.stock_quantity} />
     </div>

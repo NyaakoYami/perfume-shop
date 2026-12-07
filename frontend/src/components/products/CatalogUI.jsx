@@ -27,11 +27,28 @@ const Stock = ({ quantity }) => (
   </p>
 );
 
-const RequestError = ({ retry }) => (
+// Sao vàng tô theo điểm trung bình; con số đi kèm để đọc được cả khi không thấy màu.
+const Rating = ({ average, count, compact = false }) => {
+  const total = Number(count) || 0;
+  if (!total) return compact ? null : <p className="rating">Chưa có đánh giá</p>;
+  const value = Number(average);
+  return (
+    <p className="rating">
+      <span className="rating-stars" style={{ "--rating": value }} aria-hidden="true" />
+      <span className="visually-hidden">Đánh giá </span>
+      <span className="rating-value">{value.toFixed(1).replace(".", ",")}</span>
+      <span className="visually-hidden"> trên 5 sao,</span>
+      <span className="rating-count">{compact ? ` (${total})` : ` ${total} đánh giá`}</span>
+      {compact && <span className="visually-hidden"> đánh giá</span>}
+    </p>
+  );
+};
+
+const RequestError =({ retry }) => (
   <div className="empty-state">
     <p role="alert">Chưa tải được dữ liệu.</p>
     <button type="button" onClick={retry}>Thử lại</button>
   </div>
 );
 
-export { ProductImage, Price, Stock, RequestError };
+export { ProductImage, Price, Stock, Rating, RequestError };

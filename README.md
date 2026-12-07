@@ -20,7 +20,7 @@ npm run install:all
 
 ```powershell
 cd backend; npm run seed; npm run verify:seed; npm run seed:catalog; npm run seed:search; npm run seed:checkout; npm run seed:payment
-npm run seed:orchard -- --hide-demo
+npm run seed:products -- --hide-demo; npm run seed:reviews
 ```
 
 5. Chạy cả hai phía từ thư mục gốc: `npm run dev`.
@@ -28,16 +28,21 @@ npm run seed:orchard -- --hide-demo
 Tài khoản mẫu (chỉ dùng trên máy phát triển): `customer01@example.com`, `customer02@example.com`,
 `manager01@example.com`, `admin01@example.com` – mật khẩu `Demo@123`.
 
-## Dữ liệu sản phẩm (orchard.vn)
+## Dữ liệu sản phẩm
 
-`npm run seed:orchard` nạp 310 sản phẩm, 50 thương hiệu và 5 danh mục từ `backend/database/orchard-products.json`.
+`npm run seed:products` nạp 310 sản phẩm, 50 thương hiệu và 5 danh mục từ `backend/database/catalog-products.json`.
 `--hide-demo` chuyển sản phẩm, danh mục và thương hiệu mẫu (B5...) sang INACTIVE để cửa hàng chỉ hiện dữ liệu này; không xóa bản ghi nào.
+`--refresh-text` ghi lại mô tả từ file JSON cho các sản phẩm `YP-` đã có.
 
-- File JSON được tạo bằng `npm run fetch:orchard` (WooCommerce Store API công khai của orchard.vn, 4 request cách nhau 2 giây).
-  Chạy lại để cập nhật, rồi `npm run seed:orchard -- --refresh-text` để ghi lại mô tả.
-- Store API chỉ cho biết còn/hết hàng: sản phẩm còn hàng được gán tồn kho 20.
-- Ảnh không tải về, chỉ lưu URL gốc. Một số ảnh orchard.vn chặn hiển thị từ trang khác; giao diện khi đó hiện "Chưa có ảnh".
-- Dữ liệu và hình ảnh thuộc orchard.vn, chỉ dùng cho mục đích học tập.
+- Dữ liệu nguồn chỉ cho biết còn/hết hàng: sản phẩm còn hàng được gán tồn kho 20.
+- Ảnh chỉ lưu URL, không tải về. Ảnh nào không tải được thì giao diện hiện "Chưa có ảnh".
+
+## Đánh giá mẫu
+
+`npm run seed:reviews` tạo 24 tài khoản khách mẫu (`reviewer01@example.com`... mật khẩu `Demo@123`),
+mỗi sản phẩm đang bán nhận 3 đến 8 đánh giá kèm đơn hàng COMPLETED tương ứng (mã đơn bắt đầu bằng `DG-`),
+vì mỗi đánh giá phải gắn với một sản phẩm đã mua. Điểm và nội dung sinh cố định từ id sản phẩm, nên chạy lại cho cùng kết quả
+và không tạo trùng. Các đơn này cũng được tính vào thống kê doanh thu của trang quản trị.
 
 ## Giao diện
 

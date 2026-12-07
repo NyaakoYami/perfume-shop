@@ -3,7 +3,7 @@ import PageHeader from "../components/common/PageHeader";
 import AddToCart from "../components/products/AddToCart";
 import ProductGallery from "../components/products/ProductGallery";
 import ProductReviews from "../components/products/ProductReviews";
-import { Price, Stock, RequestError } from "../components/products/CatalogUI";
+import { Price, Rating, Stock, RequestError } from "../components/products/CatalogUI";
 import { getProduct } from "../services/catalogService";
 import { validProductId } from "../utils/catalogDisplay";
 import useRequest from "../hooks/useRequest";
@@ -25,6 +25,11 @@ const ProductDetails = ({ id }) => {
         <ProductGallery product={data} />
         <div className="product-offer">
           <PageHeader title={data.name} description={data.category_name} />
+          {Number(data.review_count) > 0 && (
+            <a className="rating-link" href="#review-heading">
+              <Rating average={data.rating_average} count={data.review_count} />
+            </a>
+          )}
           <Price product={data} />
           <Stock quantity={data.stock_quantity} />
           {data.short_description && <p>{data.short_description}</p>}

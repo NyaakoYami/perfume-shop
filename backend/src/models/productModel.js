@@ -17,7 +17,12 @@ const list = async (management = false) => {
 const find = async (id, management = false, db = pool) => {
   const extra = management ? "" : `AND ${publicWhere}`;
   const [rows] = await db.execute(
-    `SELECT p.*, c.name AS category_name FROM products p
+    `SELECT p.*, c.name AS category_name,
+    (SELECT COUNT(*) FROM reviews r WHERE r.product_id = p.id
+      AND r.status = 'VISIBLE') AS review_count,
+    (SELECT ROUND(AVG(r.rating), 1) FROM reviews r WHERE r.product_id = p.id
+      AND r.status = 'VISIBLE') AS rating_average
+    FROM products p
     JOIN categories c ON c.id = p.category_id
     WHERE p.id = ? ${extra}`, [id]
   );
