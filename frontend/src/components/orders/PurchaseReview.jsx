@@ -10,7 +10,7 @@ const PurchaseReview = ({ item, onDone }) => {
   const action = useAccountAction();
 
   if (item.review_id) {
-    return <p>Đã đánh giá {item.review_rating}/5. Quản lý tại "Đánh giá của tôi".</p>;
+    return <p>Đã đánh giá {item.review_rating}/5. Quản lý tại “Đánh giá của tôi”.</p>;
   }
 
   const submit = async (event) => {

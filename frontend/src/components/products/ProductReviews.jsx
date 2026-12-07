@@ -8,7 +8,7 @@ const ProductReviews = ({ id }) => {
   const { data, error, loading, retry } = useRequest(getReviews, id, page);
 
   return (
-    <section aria-labelledby="review-heading">
+    <section className="product-reviews" aria-labelledby="review-heading">
       <h2 id="review-heading">Đánh giá</h2>
       {loading && <p role="status">Đang tải đánh giá…</p>}
       {error && <RequestError retry={retry} />}
@@ -18,7 +18,7 @@ const ProductReviews = ({ id }) => {
             ? "Chưa có đánh giá."
             : `${Number(data.summary.average).toFixed(1)}/5 (${data.summary.count} đánh giá)`}</p>
           {data.items.map((review) => (
-            <article key={review.id} className="catalog-card">
+            <article key={review.id} className="review-item">
               <h3>{review.title || "Đánh giá sản phẩm"}</h3>
               <p>{review.rating}/5</p>
               <p>{review.content}</p>

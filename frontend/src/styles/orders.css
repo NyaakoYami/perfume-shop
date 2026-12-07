@@ -1,35 +1,35 @@
-/* Buổi 12 - checkout, đơn hàng, đánh giá sau mua. */
+/* Buổi 12 - checkout, đơn hàng, đánh giá sau mua. Màu và font lấy từ tokens.css. */
+
+/* ---------- Forms: ruled fieldsets, one column of 48rem ---------- */
+.checkout-form, .review-form, .order-cancel { max-width: 48rem; }
 .checkout-form fieldset, .review-form fieldset, .order-cancel fieldset {
-  display: grid;
-  gap: .75rem;
-  margin-block: 1rem;
-  padding: 1rem;
-  border: 1px solid var(--border);
+  display: grid; gap: var(--space-md); margin: 0 0 var(--space-xl); padding: var(--space-lg) 0 0;
+  border: 0; border-top: var(--rule-head) solid var(--color-ink);
 }
-
-.checkout-form label, .review-form label, .order-cancel label {
-  display: grid;
-  gap: .4rem;
-  min-width: 0;
+.checkout-form legend, .review-form legend, .order-cancel legend { padding: 0 var(--space-sm) 0 0; }
+.checkout-form label, .review-form label, .order-cancel label { display: grid; gap: var(--space-2xs); min-width: 0; }
+.checkout-form label.choice {
+  display: flex; align-items: center; gap: var(--space-sm); min-height: 52px; padding-inline: var(--space-md);
+  border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); color: var(--color-ink); font-size: var(--text-md);
+  cursor: pointer; transition: border-color var(--dur-short) var(--ease-out);
 }
+.checkout-form label.choice:hover { border-color: var(--color-ink-2); }
+.checkout-form label.choice:has(input:checked) { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.checkout-form label.choice:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.checkout-form .cart-summary p:nth-child(3) { color: var(--color-ink); }
 
-.checkout-form label.choice { display: flex; align-items: center; gap: .5rem; }
-
-.checkout-form input:not([type="radio"]), .checkout-form textarea,
-.review-form input, .review-form textarea, .review-form select,
-.order-cancel textarea {
-  width: 100%;
-  min-width: 0;
-  padding: .6rem;
-  box-sizing: border-box;
-  font: inherit;
-}
-
+/* ---------- Order rows ---------- */
 .order-card {
-  padding-block: 1rem;
-  border-bottom: 1px solid var(--border);
-  overflow-wrap: anywhere;
+  display: grid; gap: var(--space-2xs); padding-block: var(--space-lg);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
 }
+.order-card:first-of-type { border-top: var(--rule-head) solid var(--color-ink); }
+.order-card h2, .order-card h3 { font-size: var(--text-title); font-weight: var(--serif-small); max-width: none; }
+.order-card h2 a, .order-card h3 a { text-decoration: none; }
+.order-card p { color: var(--color-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.order-lines { margin: 0 0 var(--space-xl); padding-left: var(--space-lg); display: grid; gap: var(--space-2xs); font-variant-numeric: tabular-nums; }
 
-.order-card h2, .order-card h3 { font-size: 1.1rem; }
-.order-lines { padding-left: 1.25rem; overflow-wrap: anywhere; }
+/* Sections inside the order and checkout pages. */
+.app-main > .container section[aria-labelledby]:not([class]), .app-main > .container section[aria-label]:not([class]) { margin-block: var(--space-2xl); }
+.app-main > .container section:not([class]) > h2 { margin-bottom: var(--space-md); }
+main ol:not([class]) { padding-left: var(--space-lg); display: grid; gap: var(--space-2xs); color: var(--color-ink-2); }

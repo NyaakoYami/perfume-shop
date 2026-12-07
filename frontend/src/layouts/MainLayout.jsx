@@ -1,27 +1,24 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import SiteHeader from "../components/common/SiteHeader";
 import SiteFooter from "../components/common/SiteFooter";
-import Sidebar from "../components/common/Sidebar";
 
-const links = [
-  { to: "/", label: "Trang chủ", end: true },
-  { to: "/products", label: "Khám phá nước hoa" },
-  { to: "/cart", label: "Giỏ hàng của bạn" },
-  { to: "/orders", label: "Đơn hàng của bạn" }
-];
+// Trang chủ dùng các dải tràn lề nên tự đặt container cho từng phần;
+// các trang còn lại nằm trong một container chung.
+const MainLayout = () => {
+  const { pathname } = useLocation();
+  const flush = pathname === "/";
 
-const MainLayout = () => (
-  <div className="app-shell">
-    <a className="skip-link" href="#main-content">Đến nội dung chính</a>
-    <SiteHeader />
-    <div className="container content-grid">
-      <Sidebar title="Khám phá cửa hàng" items={links} />
-      <main id="main-content" tabIndex={-1}>
-        <Outlet />
+  return (
+    <div className="app-shell">
+      <a className="skip-link" href="#main-content">Đến nội dung chính</a>
+      <SiteHeader />
+      <main id="main-content" tabIndex={-1}
+        className={flush ? "app-main app-main--flush" : "app-main"}>
+        {flush ? <Outlet /> : <div className="container"><Outlet /></div>}
       </main>
+      <SiteFooter />
     </div>
-    <SiteFooter />
-  </div>
-);
+  );
+};
 
 export default MainLayout;

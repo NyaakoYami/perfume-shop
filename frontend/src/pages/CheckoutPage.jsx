@@ -48,7 +48,7 @@ const CheckoutPage = () => {
             <ul className="order-lines">
               {items.map((item) => (
                 <li key={item.id}>
-                  {item.name} × {item.quantity} – {priceText(item.total_price)}
+                  {item.name} × {item.quantity}: {priceText(item.total_price)}
                 </li>
               ))}
             </ul>

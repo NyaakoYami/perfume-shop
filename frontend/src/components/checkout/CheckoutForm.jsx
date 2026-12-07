@@ -59,7 +59,7 @@ const CheckoutForm = ({ options, items, subtotal, busy, locked, message, onSubmi
             <input type="radio" name="shipping" value={method.id}
               checked={form.shipping_method_id === String(method.id)}
               onChange={change("shipping_method_id")} />
-            {method.name} – {priceText(method.base_fee)}
+            {method.name}: {priceText(method.base_fee)}
             {method.estimated_days ? ` (${method.estimated_days} ngày)` : ""}
           </label>
         ))}
@@ -83,7 +83,7 @@ const CheckoutForm = ({ options, items, subtotal, busy, locked, message, onSubmi
       </section>
       {error && <p role="alert">{error}</p>}
       {message && <p role="alert">{message}</p>}
-      <button type="submit" disabled={disabled}>
+      <button className="button" type="submit" disabled={disabled}>
         {busy ? "Đang đặt hàng…" : "Đặt hàng"}
       </button>
     </form>
