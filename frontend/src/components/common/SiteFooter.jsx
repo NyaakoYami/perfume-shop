@@ -10,8 +10,6 @@ const SiteFooter = () => (
       </nav>
       <div className="footer-meta">
         <p>© {new Date().getFullYear()} Yami Perfume. Giáng sinh an lành.</p>
-        <p>Dữ liệu và hình ảnh sản phẩm: <a href="https://orchard.vn"
-          rel="noreferrer">orchard.vn</a></p>
       </div>
     </div>
   </footer>
