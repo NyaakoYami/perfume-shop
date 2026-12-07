@@ -27,10 +27,10 @@ const OrderDetails = ({ id }) => {
       <PageHeader title={`Đơn ${order.order_code}`} />
       <Link to="/orders">Danh sách đơn hàng</Link>
       <p>{dateText(order.created_at)}</p>
-      <p>Trạng thái: {orderLabel(order.order_status)} · {paymentLabel(order.payment_status)}</p>
+      <p>Trạng thái: {orderLabel(order.order_status)}, {paymentLabel(order.payment_status)}</p>
       <section aria-labelledby="receiver">
         <h2 id="receiver">Người nhận</h2>
-        <p>{order.recipient_name} – {order.recipient_phone}</p>
+        <p>{order.recipient_name}, {order.recipient_phone}</p>
         <p>{order.shipping_address}</p>
         {order.note && <p>Ghi chú: {order.note}</p>}
       </section>
@@ -57,7 +57,7 @@ const OrderDetails = ({ id }) => {
         <ol>
           {order.history.map((row, index) => (
             <li key={index}>
-              {dateText(row.created_at)} – {orderLabel(row.new_status)}
+              {dateText(row.created_at)}: {orderLabel(row.new_status)}
               {row.note ? ` (${row.note})` : ""}
             </li>
           ))}

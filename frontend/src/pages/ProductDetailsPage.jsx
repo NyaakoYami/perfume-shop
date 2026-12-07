@@ -21,19 +21,23 @@ const ProductDetails = ({ id }) => {
   return (
     <>
       <Link to="/products">Về danh sách sản phẩm</Link>
-      <PageHeader title={data.name} description={data.category_name} />
       <div className="catalog-detail">
         <ProductGallery product={data} />
-        <div>
-          <p>Mã SKU: {data.sku}</p>
+        <div className="product-offer">
+          <PageHeader title={data.name} description={data.category_name} />
           <Price product={data} />
           <Stock quantity={data.stock_quantity} />
-          <p className="product-description">
-            {data.description || "Chưa có mô tả."}
-          </p>
+          {data.short_description && <p>{data.short_description}</p>}
           <AddToCart id={id} stock={data.stock_quantity} />
+          <p className="product-sku">Mã SKU: {data.sku}</p>
         </div>
       </div>
+      <section className="product-about" aria-labelledby="about-heading">
+        <h2 id="about-heading">Mô tả sản phẩm</h2>
+        <p className="product-description">
+          {data.description || "Chưa có mô tả."}
+        </p>
+      </section>
       <ProductReviews id={id} />
     </>
   );

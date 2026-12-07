@@ -13,7 +13,7 @@ const ReviewEditor = ({ review, onDone }) => {
     event.preventDefault();
     const text = content.trim();
     if (!text || [...text].length > 2000 || [...title.trim()].length > 255) {
-      setError("Nội dung 1–2000 ký tự, tiêu đề tối đa 255 ký tự.");
+      setError("Nội dung từ 1 đến 2000 ký tự, tiêu đề tối đa 255 ký tự.");
       return;
     }
     setError("");
@@ -31,7 +31,7 @@ const ReviewEditor = ({ review, onDone }) => {
   return (
     <form onSubmit={save} className="review-form">
       <fieldset disabled={action.busy || action.locked}>
-        <legend>Đánh giá #{review.id} – {review.status === "VISIBLE" ? "Đang hiển thị" : "Đã bị ẩn"}</legend>
+        <legend>Đánh giá #{review.id}: {review.status === "VISIBLE" ? "Đang hiển thị" : "Đã bị ẩn"}</legend>
         {review.status === "HIDDEN" && review.moderation_reason &&
           <p>Lý do ẩn: {review.moderation_reason}</p>}
         <label>Số sao

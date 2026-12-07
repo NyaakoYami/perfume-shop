@@ -24,7 +24,7 @@ const OrdersPage = () => {
         <article key={order.id} className="order-card">
           <h2><Link to={`/orders/${order.id}`}>{order.order_code}</Link></h2>
           <p>{dateText(order.created_at)}</p>
-          <p>{orderLabel(order.order_status)} · {paymentLabel(order.payment_status)}</p>
+          <p>{orderLabel(order.order_status)}, {paymentLabel(order.payment_status)}</p>
           <p>Tổng cộng {priceText(order.total_amount)}</p>
         </article>
       ))}

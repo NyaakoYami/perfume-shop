@@ -1,3 +1,3 @@
-/* Buổi 16 - thanh toán và đánh giá. */
-.review-form legend, .order-cancel legend { font-weight: 600; }
+/* Buổi 16 - thanh toán và đánh giá. Màu và font lấy từ tokens.css. */
 .review-form button, .order-cancel button { justify-self: start; }
+.review-form select { max-width: 12rem; }

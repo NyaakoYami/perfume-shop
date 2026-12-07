@@ -1,72 +1,73 @@
-/* Buổi 10 - danh sách và chi tiết sản phẩm. */
+/* Buổi 10 - danh sách và chi tiết sản phẩm. Màu và font lấy từ tokens.css. */
+
+/* ---------- Product tile: the bottle on a cotton mat, its label beneath ---------- */
 .catalog-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  gap: 1rem;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2xl) var(--gap-columns);
 }
-
-.catalog-card {
-  padding: 1rem;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: .6rem;
-  overflow-wrap: anywhere;
-}
-
-.catalog-card h2 {
-  font-size: 1rem;
-  margin-top: .75rem;
-}
+.catalog-card { position: relative; display: grid; align-content: start; gap: var(--space-md); min-width: 0; }
+.catalog-card-body { display: grid; gap: var(--space-2xs); }
+.catalog-card-title { font-family: var(--font-display); font-weight: var(--serif-small); font-size: var(--text-lg); line-height: 1.25; letter-spacing: 0; max-width: none; }
+.catalog-card-title a { color: var(--color-ink); text-decoration: none; }
+.catalog-card-title a::after { content: ""; position: absolute; inset: 0; }
+.catalog-card-title a:focus-visible { outline: none; }
+.catalog-card:has(.catalog-card-title a:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: var(--space-xs); }
+.catalog-card:hover .catalog-card-title a { text-decoration: underline; text-decoration-color: var(--color-accent); }
+.catalog-card-meta, .product-stock { color: var(--color-muted); font-size: var(--text-sm); }
+.product-stock.is-out { color: var(--color-holly); }
 
 .catalog-image {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: contain;
-  border-radius: .4rem;
-  background: #f8f5f7;
+  display: block; width: 100%; aspect-ratio: 1; object-fit: contain; padding: var(--space-md);
+  border-radius: 2px; background: var(--fibre) 0 0 / 220px, linear-gradient(160deg, var(--card-lit), var(--color-card) 55%, var(--card-shade));
+  box-shadow: var(--shadow-card), inset 1px 1px 0 var(--lit);
 }
+.catalog-image img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.image-missing { display: grid; place-items: center; color: var(--color-muted); font-size: var(--text-sm); }
 
-.image-missing {
-  display: grid;
-  place-items: center;
-}
+.product-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-xs); color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.product-price strong { font-family: var(--font-display); font-weight: var(--serif-small); font-size: var(--text-lg); }
+.product-price.is-sale strong { color: var(--color-holly); }
+.product-price del { color: var(--color-muted); font-size: var(--text-sm); }
 
-.product-price del {
-  color: var(--muted);
-}
+/* Pagination, gallery picks, review pages: a quiet row of controls. */
+.catalog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-block: var(--space-xl); }
+.catalog-actions span { color: var(--color-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.catalog-button { min-width: 14rem; }
 
+/* ---------- Product detail: the print beside the offer ---------- */
 .catalog-detail {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem;
-  margin-bottom: 2rem;
+  display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-3xl);
+  align-items: start; margin-block: var(--space-md) var(--space-3xl);
 }
+.catalog-detail > :first-child { max-width: 40rem; }
+.catalog-detail .catalog-image { padding: var(--space-2xl); }
+.product-gallery-picks { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-md); }
+.product-gallery-picks button { width: 52px; height: 52px; min-height: 0; padding: var(--space-2xs); background: var(--color-card); border-color: var(--color-rule); }
+.product-gallery-picks button:hover { border-color: var(--color-ink-2); background: var(--color-card); }
+.product-gallery-picks img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
 
-.catalog-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .75rem;
-  margin-block: 1rem;
-}
+.product-offer { position: sticky; top: var(--space-lg); display: grid; gap: var(--space-md); }
+.product-offer .page-header { margin-bottom: var(--space-xs); padding-bottom: var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.product-offer .page-header p { font-size: var(--text-md); }
+.product-offer .product-price strong { font-size: var(--text-2xl); font-variant-numeric: tabular-nums; }
+.product-offer .product-price del { font-size: var(--text-md); }
+.product-sku { color: var(--color-muted); font-size: var(--text-sm); }
+.product-offer .button { justify-self: start; }
 
-.product-description {
-  white-space: pre-line;
-}
+.product-about { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-2xl); padding-block: var(--space-3xl); border-top: var(--rule-hair) solid var(--color-rule); }
+.product-description { white-space: pre-line; max-width: 65ch; min-width: 0; overflow-wrap: anywhere; }
 
-.catalog-button {
-  border: 0;
-  cursor: pointer;
-}
+/* Reviews under the product. */
+.product-reviews { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-2xl); padding-block: var(--space-3xl); border-top: var(--rule-hair) solid var(--color-rule); }
+.product-reviews > :not(h2) { grid-column: 2; }
+.review-item { padding-block: var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); display: grid; gap: var(--space-2xs); }
+.review-item h3 { font-size: var(--text-lg); font-weight: var(--serif-small); }
 
-.catalog-button:disabled {
-  opacity: .65;
-  cursor: wait;
+@media (max-width: 75rem) { .catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 60rem) {
+  .catalog-detail, .product-about, .product-reviews { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
+  .product-reviews > :not(h2) { grid-column: 1; }
+  .product-offer { position: static; }
 }
-
-@media (max-width: 600px) {
-  .catalog-detail {
-    grid-template-columns: 1fr;
-  }
-}
+@media (max-width: 48rem) { .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl) var(--space-md); } }
+@media (max-width: 30rem) { .catalog-grid { grid-template-columns: minmax(0, 1fr); } }

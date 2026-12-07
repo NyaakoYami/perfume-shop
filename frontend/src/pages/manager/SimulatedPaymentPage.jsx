@@ -24,7 +24,7 @@ const Gateway = ({ id }) => {
 
   return (
     <>
-      <p>Phương thức {data.payment_method} · {paymentLabel(data.payment_status)} · {priceText(data.total_amount)}</p>
+      <p>Phương thức {data.payment_method}, {paymentLabel(data.payment_status)}, {priceText(data.total_amount)}</p>
       <PaymentHistory attempts={data.attempts} />
       {pending ? (
         <div>

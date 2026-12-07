@@ -24,7 +24,7 @@ const Row = ({ review, onDone }) => {
 
   return (
     <article className="order-card">
-      <h3>#{review.id} · {review.rating}/5 · {hidden ? "Đang ẩn" : "Đang hiển thị"}</h3>
+      <h3>Đánh giá #{review.id}, {review.rating}/5, {hidden ? "đang ẩn" : "đang hiển thị"}</h3>
       {review.title && <p><strong>{review.title}</strong></p>}
       <p>{review.content}</p>
       <fieldset disabled={action.busy || action.locked}>
