@@ -38,4 +38,9 @@ const management = async (req, res) => {
   res.json({ success: true, data: await service.management(page, limit) });
 };
 
-module.exports = { list, create, edit, remove, moderate, management };
+const mine = async (req, res) => {
+  const { page, limit } = v.page(req.query);
+  res.json({ success: true, data: await service.mine(req.user.id, page, limit) });
+};
+
+module.exports = { mine, list, create, edit, remove, moderate, management };

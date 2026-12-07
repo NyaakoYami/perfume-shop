@@ -1,0 +1,3 @@
+/* Buổi 16 - thanh toán và đánh giá. */
+.review-form legend, .order-cancel legend { font-weight: 600; }
+.review-form button, .order-cancel button { justify-self: start; }

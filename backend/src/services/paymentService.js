@@ -23,6 +23,14 @@ const list = (id, userId) => withTransaction(async (db) => {
     attempts: await payments.attempts(db, id) };
 });
 
+const management = (id) => withTransaction(async (db) => {
+  const order = await orders.lock(db, id);
+  if (!order) fail(404, "Không tìm thấy đơn hàng");
+  return { order_id: id, payment_method: order.payment_method,
+    payment_status: order.payment_status, total_amount: order.total_amount,
+    attempts: await payments.attempts(db, id) };
+});
+
 const create = (id, userId) => withTransaction(async (db) => {
   mockEnabled();
   const order = await ownOrder(db, id, userId);
@@ -77,4 +85,4 @@ const collectCod = (id) => withTransaction(async (db) => {
   return { id, payment_status: "PAID" };
 });
 
-module.exports = { list, create, simulate, collectCod };
+module.exports = { management, list, create, simulate, collectCod };

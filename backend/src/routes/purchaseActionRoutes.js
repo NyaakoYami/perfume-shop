@@ -14,6 +14,7 @@ router.get("/products/:productId/reviews", asyncRoute(reviews.list));
 router.patch("/orders/:id/cancel", ...customer, asyncRoute(orders.cancel));
 router.get("/orders/:id/payments", ...customer, asyncRoute(payments.list));
 router.post("/orders/:id/payments", ...customer, asyncRoute(payments.create));
+router.get("/reviews/my-reviews", ...customer, asyncRoute(reviews.mine));
 router.post("/products/:productId/reviews", ...customer, asyncRoute(reviews.create));
 router.put("/reviews/:id", ...customer, asyncRoute(reviews.edit));
 router.delete("/reviews/:id", ...customer, asyncRoute(reviews.remove));

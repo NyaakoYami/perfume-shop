@@ -4,14 +4,14 @@ import PageHeader from "../components/common/PageHeader";
 import EmptyState from "../components/common/EmptyState";
 import { validProductId } from "../utils/catalogDisplay";
 
-const customerPaths = ["/cart", "/checkout", "/orders", "/profile"];
+const customerPaths = ["/cart", "/checkout", "/orders", "/reviews", "/profile"];
 
 const destination = (role, returnTo) => {
   if (role === "ADMIN") return "/admin";
   if (role === "MANAGER") return "/manager";
   if (role === "CUSTOMER") {
     const match = typeof returnTo === "string"
-      ? /^\/products\/([1-9]\d*)$/.exec(returnTo) : null;
+      ? /^\/(?:products|orders)\/([1-9]\d*)$/.exec(returnTo) : null;
     if (customerPaths.includes(returnTo) ||
       (match && validProductId(match[1]))) return returnTo;
   }
