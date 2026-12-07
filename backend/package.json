@@ -12,6 +12,8 @@
     "seed:search": "node src/seeders/searchSeeder.js",
     "seed:checkout": "node src/seeders/checkoutSeeder.js",
     "seed:payment": "node src/seeders/paymentSeeder.js",
+    "seed:orchard": "node src/seeders/orchardSeeder.js",
+    "fetch:orchard": "node scripts/fetchOrchard.js",
     "test": "node --test"
   },
   "license": "ISC",
