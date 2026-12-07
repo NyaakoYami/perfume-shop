@@ -8,12 +8,15 @@ const HomePage = () => (
   <>
     <section className="hero">
       <p className="eyebrow">YAMI PERFUME</p>
-      <PageHeader title="Tìm mùi hương cho dấu ấn riêng của bạn"
-        description="Khám phá các dòng nước hoa nam, nữ và unisex chính hãng." />
+      <PageHeader title="Giáng sinh ấm áp cùng mùi hương dành riêng cho bạn"
+        description="Chọn món quà nước hoa nam, nữ và unisex chính hãng cho mùa lễ hội." />
       <Link className="button" to="/products">Khám phá nước hoa</Link>
     </section>
+    <aside className="xmas-banner" aria-label="Thông báo Giáng sinh">
+      <p>🎁 Mùa Giáng sinh – chọn nước hoa làm quà tặng cho người thân yêu.</p>
+    </aside>
     <section className="home-section" aria-labelledby="category-heading">
-      <h2 id="category-heading">Gợi ý mua sắm</h2>
+      <h2 id="category-heading">Gợi ý quà tặng</h2>
       <div className="card-grid">
         {categories.map((category) => (
           <article className="category-card" key={category}>

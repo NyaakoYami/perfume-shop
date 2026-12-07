@@ -6,6 +6,7 @@ import AuthProvider from "./contexts/AuthProvider";
 import "./styles/global.css";
 import "./styles/catalog.css";
 import "./styles/shopping.css";
+import "./styles/christmas.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
