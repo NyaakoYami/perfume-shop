@@ -11,6 +11,7 @@ router.get("/orders", asyncRoute(orders.list));
 router.get("/orders/:id", asyncRoute(orders.detail));
 router.patch("/orders/:id/status", asyncRoute(orders.change));
 router.patch("/orders/:id/cancel", asyncRoute(orders.cancel));
+router.get("/orders/:id/payments", asyncRoute(payments.management));
 router.post("/orders/:id/collect-cod", asyncRoute(payments.collectCod));
 router.post("/orders/:id/simulate-payment", asyncRoute(payments.simulate));
 router.get("/reviews", asyncRoute(reviews.management));

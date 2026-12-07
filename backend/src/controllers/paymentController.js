@@ -7,6 +7,10 @@ const list = async (req, res) => {
   res.json({ success: true, data });
 };
 
+const management = async (req, res) => {
+  res.json({ success: true, data: await service.management(parseId(req.params.id)) });
+};
+
 const create = async (req, res) => {
   v.object(req.body, []);
   const data = await service.create(parseId(req.params.id), req.user.id);
@@ -27,4 +31,4 @@ const collectCod = async (req, res) => {
   res.json({ success: true, data });
 };
 
-module.exports = { list, create, simulate, collectCod };
+module.exports = { management, list, create, simulate, collectCod };

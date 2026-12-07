@@ -9,6 +9,13 @@ import LoginPage from "../pages/LoginPage";
 import RegisterPage from "../pages/RegisterPage";
 import ProfilePage from "../pages/ProfilePage";
 import CartPage from "../pages/CartPage";
+import CheckoutPage from "../pages/CheckoutPage";
+import OrdersPage from "../pages/OrdersPage";
+import OrderDetailsPage from "../pages/OrderDetailsPage";
+import ReviewsPage from "../pages/ReviewsPage";
+import SimulatedPaymentPage from "../pages/manager/SimulatedPaymentPage";
+import ReviewModeration from "../components/reviews/ReviewModeration";
+import PageHeader from "../components/common/PageHeader";
 import { GuestOnly, RequireAuth } from "./AuthGuards";
 import PlaceholderPage from "../pages/PlaceholderPage";
 import NotFoundPage from "../pages/NotFoundPage";
@@ -28,10 +35,10 @@ const AppRoutes = () => (
       </Route>
       <Route element={<RequireAuth roles={["CUSTOMER"]} />}>
         <Route path="cart" element={<CartPage />} />
-        <Route path="checkout" element={<PlaceholderPage title="Đặt hàng"
-          description="Thông tin giao hàng sẽ được hiển thị tại đây (Buổi 12)." />} />
-        <Route path="orders" element={<PlaceholderPage title="Đơn hàng"
-          description="Lịch sử mua hàng sẽ được hiển thị tại đây (Buổi 12)." />} />
+        <Route path="checkout" element={<CheckoutPage />} />
+        <Route path="orders" element={<OrdersPage />} />
+        <Route path="orders/:id" element={<OrderDetailsPage />} />
+        <Route path="reviews" element={<ReviewsPage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Route>
@@ -39,6 +46,8 @@ const AppRoutes = () => (
       <Route path="manager" element={<ManagerLayout />}>
         <Route index element={<PlaceholderPage title="Tổng quan quản lý"
           description="Nội dung tổng quan đang được cập nhật." />} />
+        <Route path="orders/:id/payment" element={<SimulatedPaymentPage />} />
+        <Route path="reviews" element={<><PageHeader title="Kiểm duyệt đánh giá" /><ReviewModeration /></>} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Route>

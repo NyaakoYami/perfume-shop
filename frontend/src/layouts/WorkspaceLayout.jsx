@@ -7,6 +7,8 @@ const WorkspaceLayout = ({ title, basePath }) => {
   const { signOut } = useAuth();
   const links = [
     { to: basePath, label: "Tổng quan", end: true },
+    ...(basePath === "/manager"
+      ? [{ to: "/manager/reviews", label: "Kiểm duyệt đánh giá", end: true }] : []),
     { to: "/profile", label: "Hồ sơ", end: true },
     { to: "/", label: "Về cửa hàng", end: true }
   ];

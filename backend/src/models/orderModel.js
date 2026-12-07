@@ -45,13 +45,18 @@ const detail = async (db, userId, id) => {
   const [rows] = await db.execute(`SELECT id, order_code, recipient_name,
     recipient_phone, shipping_address, shipping_method_id, payment_method_id,
     subtotal, shipping_fee, discount_amount, total_amount,
-    order_status, payment_status, note, created_at
+    order_status, payment_status, note, created_at,
+    (SELECT code FROM payment_methods WHERE id = orders.payment_method_id)
+      AS payment_method
     FROM orders WHERE id = ? AND user_id = ?`, [id, userId]);
   if (!rows[0]) return null;
 
-  const [items] = await db.execute(`SELECT id, product_id, product_name,
-    unit_price, quantity, total_price FROM order_items
-    WHERE order_id = ? ORDER BY id`, [id]);
+  const [items] = await db.execute(`SELECT oi.id, oi.product_id,
+    oi.product_name, oi.unit_price, oi.quantity, oi.total_price,
+    r.id AS review_id, r.rating AS review_rating, r.title AS review_title,
+    r.content AS review_content, r.status AS review_status
+    FROM order_items oi LEFT JOIN reviews r ON r.order_item_id = oi.id
+    WHERE oi.order_id = ? ORDER BY oi.id`, [id]);
   const [history] = await db.execute(`SELECT old_status, new_status, note,
     created_at FROM order_status_histories WHERE order_id = ? ORDER BY id`, [id]);
   return { ...rows[0], items, history };
