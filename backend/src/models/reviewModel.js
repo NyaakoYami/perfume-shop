@@ -5,15 +5,27 @@ const publicProduct = async (db, id) => {
   return rows[0];
 };
 
+// Trang công khai chỉ hiện tên gọi và chữ cái đầu của họ: "Nguyễn Thu Hà" thành "Hà N.".
+const maskName = (fullName = "") => {
+  const words = fullName.trim().split(/\s+/).filter(Boolean);
+  if (words.length < 2) return words[0] || "Khách hàng";
+  return `${words[words.length - 1]} ${words[0][0]}.`;
+};
+
 const list = async (db, productId, page, limit) => {
   const [stats] = await db.execute(`SELECT COUNT(*) AS count,
     COALESCE(AVG(rating), 0) AS average FROM reviews
     WHERE product_id = ? AND status = 'VISIBLE'`, [productId]);
-  const [rows] = await db.execute(`SELECT id, rating, title, content, created_at,
-    updated_at FROM reviews WHERE product_id = ? AND status = 'VISIBLE'
-    ORDER BY id DESC LIMIT ? OFFSET ?`,
+  const [rows] = await db.execute(`SELECT r.id, r.rating, r.title, r.content,
+    r.created_at, r.updated_at, u.full_name FROM reviews r
+    JOIN users u ON u.id = r.user_id
+    WHERE r.product_id = ? AND r.status = 'VISIBLE'
+    ORDER BY r.created_at DESC, r.id DESC LIMIT ? OFFSET ?`,
   [productId, String(limit + 1), String((page - 1) * limit)]);
-  return { items: rows.slice(0, limit), summary: stats[0],
+  const items = rows.slice(0, limit).map(({ full_name: fullName, ...review }) => ({
+    ...review, reviewer_name: maskName(fullName)
+  }));
+  return { items, summary: stats[0],
     pagination: { page, limit, has_next: rows.length > limit } };
 };
 

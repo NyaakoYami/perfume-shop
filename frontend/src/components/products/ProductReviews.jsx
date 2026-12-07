@@ -1,27 +1,37 @@
 import { useState } from "react";
 import { getReviews } from "../../services/catalogService";
 import useRequest from "../../hooks/useRequest";
-import { RequestError } from "./CatalogUI";
+import { Rating, RequestError } from "./CatalogUI";
+
+const dateText = (value) => new Date(value).toLocaleDateString("vi-VN",
+  { day: "numeric", month: "numeric", year: "numeric" });
 
 const ProductReviews = ({ id }) => {
   const [page, setPage] = useState(1);
   const { data, error, loading, retry } = useRequest(getReviews, id, page);
 
   return (
-    <section aria-labelledby="review-heading">
+    <section className="product-reviews" aria-labelledby="review-heading">
       <h2 id="review-heading">Đánh giá</h2>
       {loading && <p role="status">Đang tải đánh giá…</p>}
       {error && <RequestError retry={retry} />}
       {data && (
         <>
-          <p>{Number(data.summary.count) === 0
-            ? "Chưa có đánh giá."
-            : `${Number(data.summary.average).toFixed(1)}/5 (${data.summary.count} đánh giá)`}</p>
+          <div className="review-summary">
+            <Rating average={data.summary.average} count={data.summary.count} />
+          </div>
           {data.items.map((review) => (
-            <article key={review.id} className="catalog-card">
+            <article key={review.id} className="review-item">
+              <p className="rating">
+                <span className="rating-stars" style={{ "--rating": review.rating }}
+                  aria-hidden="true" />
+                <span className="visually-hidden">{review.rating} trên 5 sao</span>
+              </p>
               <h3>{review.title || "Đánh giá sản phẩm"}</h3>
-              <p>{review.rating}/5</p>
               <p>{review.content}</p>
+              <p className="review-meta">
+                {review.reviewer_name}, {dateText(review.created_at)}
+              </p>
             </article>
           ))}
           {(page > 1 || data.pagination.has_next) && (

@@ -8,7 +8,7 @@ const PaymentHistory = ({ attempts }) => (
       <ul className="order-lines">
         {attempts.map((attempt) => (
           <li key={attempt.id}>
-            {attempt.transaction_code} – {priceText(attempt.amount)} –{" "}
+            {attempt.transaction_code}: {priceText(attempt.amount)},{" "}
             {paymentLabel(attempt.status)}
             {attempt.paid_at ? ` (${dateText(attempt.paid_at)})` : ""}
           </li>

@@ -12,6 +12,8 @@
     "seed:search": "node src/seeders/searchSeeder.js",
     "seed:checkout": "node src/seeders/checkoutSeeder.js",
     "seed:payment": "node src/seeders/paymentSeeder.js",
+    "seed:products": "node src/seeders/catalogImportSeeder.js",
+    "seed:reviews": "node src/seeders/reviewSeeder.js",
     "test": "node --test"
   },
   "license": "ISC",

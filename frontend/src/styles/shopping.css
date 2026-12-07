@@ -1,50 +1,47 @@
-/* Buổi 11 - bộ lọc sản phẩm và giỏ hàng. */
+/* Buổi 11 - bộ lọc sản phẩm và giỏ hàng. Màu và font lấy từ tokens.css. */
+
+/* ---------- Filters: one ruled bar above the grid ---------- */
 .shopping-filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: 1rem;
-  margin-block: 1rem;
+  display: grid; grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr));
+  align-items: end; gap: var(--space-md) var(--space-lg);
+  margin-bottom: var(--space-lg); padding-block: var(--space-lg);
+  border-top: var(--rule-head) solid var(--color-ink); border-bottom: var(--rule-hair) solid var(--color-rule);
 }
+.shopping-filters label, .cart-controls label { display: grid; gap: var(--space-2xs); min-width: 0; }
+.shopping-filters .catalog-actions { grid-column: 1 / -1; margin: 0; }
+.shopping-filters [role="alert"] { grid-column: 1 / -1; }
+.shopping-filters + p, .shopping-filters ~ p:not([role]) { color: var(--color-muted); font-size: var(--text-sm); margin-bottom: var(--space-xl); }
 
-.shopping-filters label, .cart-controls label {
-  display: grid;
-  gap: .4rem;
-  min-width: 0;
-}
-
-.shopping-filters input, .shopping-filters select, .cart-controls input {
-  width: 100%;
-  min-width: 0;
-  padding: .6rem;
-  box-sizing: border-box;
-  font: inherit;
-}
-
+/* ---------- Cart: rows parted by hairlines, a summary on card stock ---------- */
 .cart-item {
-  display: grid;
-  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
-  gap: 1rem;
-  padding-block: 1rem;
-  border-bottom: 1px solid var(--border);
-  overflow-wrap: anywhere;
+  display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: var(--space-xl);
+  padding-block: var(--space-xl); border-bottom: var(--rule-hair) solid var(--color-rule);
 }
+.cart-item:first-child { border-top: var(--rule-head) solid var(--color-ink); }
+.cart-item > div { display: grid; gap: var(--space-2xs); align-content: start; }
+.cart-item h2 { font-size: var(--text-title); font-weight: var(--serif-small); max-width: none; }
+.cart-item h2 a { color: var(--color-ink); text-decoration: none; }
+.cart-item h2 a:hover { text-decoration: underline; text-decoration-color: var(--color-accent); }
+.cart-item p { color: var(--color-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.cart-item form { margin-top: var(--space-sm); }
+.cart-controls { display: flex; align-items: end; flex-wrap: wrap; gap: var(--space-sm); padding: 0; margin: 0; border: 0; }
+.cart-controls input { max-width: 8rem; }
 
-.cart-item h2 { font-size: 1.1rem; }
-
-.cart-controls {
-  display: flex;
-  align-items: end;
-  flex-wrap: wrap;
-  gap: .75rem;
-  padding: 0;
-  margin: 0;
-  border: 0;
+.cart-summary {
+  position: relative; display: grid; gap: var(--space-sm); justify-items: start; max-width: 32rem;
+  margin-block: var(--space-2xl); padding: var(--space-xl);
+  border-radius: 2px; background: var(--fibre) 0 0 / 220px, linear-gradient(160deg, var(--card-lit), var(--color-card) 55%, var(--card-shade));
+  box-shadow: var(--shadow-card), inset 1px 1px 0 var(--lit);
 }
+.cart-summary h2 { font-size: var(--text-2xl); }
+.cart-summary p { color: var(--color-muted); }
+.cart-summary p:first-of-type { color: var(--color-ink); font-family: var(--font-display); font-size: var(--text-title); font-variant-numeric: tabular-nums; }
 
-.cart-controls input { max-width: 9rem; }
+.app-main .container > a:first-of-type:not(.button) { display: flex; width: fit-content; align-items: center; min-height: 44px; margin-bottom: var(--space-md); }
 
-.cart-summary { margin-block: 1.5rem; }
-
-@media (max-width: 600px) {
-  .cart-item { grid-template-columns: 1fr; }
+@media (max-width: 75rem) { .shopping-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); } .shopping-filters label:first-child { grid-column: 1 / -1; } }
+@media (max-width: 48rem) {
+  .shopping-filters { grid-template-columns: minmax(0, 1fr); }
+  .cart-item { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
+  .cart-item .catalog-image { max-width: 12rem; }
 }

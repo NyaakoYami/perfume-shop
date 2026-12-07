@@ -3,7 +3,7 @@ import PageHeader from "../components/common/PageHeader";
 import AddToCart from "../components/products/AddToCart";
 import ProductGallery from "../components/products/ProductGallery";
 import ProductReviews from "../components/products/ProductReviews";
-import { Price, Stock, RequestError } from "../components/products/CatalogUI";
+import { Price, Rating, Stock, RequestError } from "../components/products/CatalogUI";
 import { getProduct } from "../services/catalogService";
 import { validProductId } from "../utils/catalogDisplay";
 import useRequest from "../hooks/useRequest";
@@ -21,19 +21,28 @@ const ProductDetails = ({ id }) => {
   return (
     <>
       <Link to="/products">Về danh sách sản phẩm</Link>
-      <PageHeader title={data.name} description={data.category_name} />
       <div className="catalog-detail">
         <ProductGallery product={data} />
-        <div>
-          <p>Mã SKU: {data.sku}</p>
+        <div className="product-offer">
+          <PageHeader title={data.name} description={data.category_name} />
+          {Number(data.review_count) > 0 && (
+            <a className="rating-link" href="#review-heading">
+              <Rating average={data.rating_average} count={data.review_count} />
+            </a>
+          )}
           <Price product={data} />
           <Stock quantity={data.stock_quantity} />
-          <p className="product-description">
-            {data.description || "Chưa có mô tả."}
-          </p>
+          {data.short_description && <p>{data.short_description}</p>}
           <AddToCart id={id} stock={data.stock_quantity} />
+          <p className="product-sku">Mã SKU: {data.sku}</p>
         </div>
       </div>
+      <section className="product-about" aria-labelledby="about-heading">
+        <h2 id="about-heading">Mô tả sản phẩm</h2>
+        <p className="product-description">
+          {data.description || "Chưa có mô tả."}
+        </p>
+      </section>
       <ProductReviews id={id} />
     </>
   );
