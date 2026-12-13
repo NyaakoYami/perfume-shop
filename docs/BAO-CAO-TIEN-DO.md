@@ -1,8 +1,8 @@
 # BÁO CÁO TIẾN ĐỘ – ĐỒ ÁN WEBSITE BÁN NƯỚC HOA (YAMI PERFUME)
 
 - **Người thực hiện:** Chính
-- **Ngày cập nhật:** 25/11/2026
-- **Phạm vi đã làm:** Buổi 01 → Buổi 11 (theo 11 tài liệu hướng dẫn)
+- **Ngày cập nhật:** 13/12/2026
+- **Phạm vi đã làm:** Buổi 01 → Buổi 16 (Buổi 12 và 16 đã viết code, chưa chạy thử với MySQL và trình duyệt)
 - **Công nghệ:** React 19 + Vite 8 · Node.js + Express 5 · MySQL 8.0.16+ · JWT + bcrypt
 - **Mã nguồn:** https://github.com/NyaakoYami/perfume-shop (nhánh `main`)
 
@@ -21,11 +21,14 @@
 | 09 | Đăng ký/đăng nhập giao diện, khôi phục phiên, route guard theo vai trò, hồ sơ | Chính | ✅ Hoàn thành | ✅ Với backend thật | |
 | 10 | Danh sách + chi tiết sản phẩm, ảnh, đánh giá, thêm vào giỏ | Chính | ✅ Hoàn thành | ✅ Với backend thật | |
 | 11 | Bộ lọc theo URL, trang giỏ hàng: sửa số lượng, xóa, tạm tính | Chính | ✅ Hoàn thành | ✅ Với backend thật | Đã sửa lỗi ô danh mục |
+| 12 | Checkout COD/SIMULATED, danh sách đơn `has_next`, chi tiết đơn + lịch sử, hủy đơn, đánh giá sau mua | Chính | ✅ Hoàn thành (code) | ⚠️ Frontend build OK; **chưa chạy thử** với MySQL/trình duyệt | `useAccountRequest`, `useAccountAction` |
 | 13 | Upload ảnh (multer + sharp, WebP), `expected_stock_quantity` khi PUT, bảng/form sản phẩm, danh mục, tổng quan catalog | Long | ✅ Hoàn thành | ✅ MySQL 8.4 thật: 29/29 ca, kho cạnh tranh 409; giao diện 1280/375px | Cần `UPLOAD_PUBLIC_BASE_URL` |
 | 14 | Quản lý đơn: lọc q/status/payment/from/to ở máy chủ, chi tiết, chuyển bước, hủy + hoàn kho, thu COD | Long | ✅ Hoàn thành | ✅ 22/22 ca, xử lý vs hủy đồng thời hoàn kho 1 lần | |
 | 15 | Quản trị người dùng `/api/admin`, tạo Manager, đổi role/status, khóa chung ADMIN; giao diện Admin | Long | ✅ Hoàn thành | ✅ 33/33 ca, hai Admin khóa nhau còn 1 ACTIVE, rollback THU_ROLLBACK_BUOI_15 | |
+| 16 | Thanh toán mô phỏng + đánh giá: API `GET /management/orders/:id/payments`, `GET /reviews/my-reviews`; giao diện đơn/thanh toán, Đánh giá của tôi, kiểm duyệt đánh giá | Chính | ✅ Hoàn thành (code) | ⚠️ Build OK; **chưa chạy thử** FAILED → SUCCESS với MySQL | `ENABLE_MOCK_PAYMENT=true` |
+| – | Giao diện Giáng sinh (Hallmark) | Chính | ✅ Hoàn thành | ✅ Xem thử desktop | Đã merge qua PR |
 
-Chi tiết: `docs/test-results.md`. Kịch bản API tự động 96/96 ca đạt; `npm test` backend 27/27; frontend build thành công.
+Chi tiết: `docs/test-results.md`. Kịch bản API tự động 96/96 ca đạt; `npm test` backend 46/46, frontend 7/7; frontend build thành công.
 
 ## 2. Việc CHƯA làm / cần làm tiếp
 
@@ -43,11 +46,12 @@ Chi tiết: `docs/test-results.md`. Kịch bản API tự động 96/96 ca đạ
 ### 2.2. Các buổi tiếp theo (chưa bắt đầu)
 | Buổi | Nội dung dự kiến | Trạng thái |
 |---|---|---|
-| 12 | Trang Checkout (người nhận, vận chuyển, thanh toán, tạo đơn) và Lịch sử đơn hàng | ⏳ Chưa làm – `/checkout`, `/orders` đang là trang tạm |
+| 12 | Trang Checkout và Lịch sử đơn hàng | ✅ Đã viết code – cần chạy thử với MySQL (mục 1) |
 | 13 | Upload ảnh, quản lý sản phẩm và danh mục | ✅ Long – xem bảng mục 1 |
 | 14–15 | Quản lý đơn hàng (Manager), quản trị người dùng (Admin) | ✅ Long – xem bảng mục 1 |
-| 16 | Tích hợp thanh toán Sandbox thật, giao diện đánh giá | ⏳ Chưa làm |
-| 19 | Deploy, cấu hình SPA fallback | ⏳ Chưa làm |
+| 16 | Thanh toán mô phỏng, giao diện đánh giá | ✅ Đã viết code – cần chạy thử với MySQL (mục 1) |
+| 17–18 | Thống kê/cấu hình hệ thống, kiểm thử toàn hệ thống (chưa có tài liệu) | ⏳ Chưa làm |
+| 19 | Deploy; SPA fallback | 🟡 Đã thêm `frontend/vercel.json` (rewrite về `index.html`); chưa deploy |
 | – | Bảng mở rộng chưa có API: addresses, coupons, notifications, audit_logs, system_settings, comments, review_images | ⏳ Chưa làm |
 
 ## 3. Điều chỉnh so với tài liệu mẫu
