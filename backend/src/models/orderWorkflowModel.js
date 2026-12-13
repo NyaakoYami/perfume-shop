@@ -1,3 +1,5 @@
+const { escapeLike } = require("../utils/sqlLike");
+
 const lock = async (db, id) => {
   const [rows] = await db.execute(`SELECT o.*, pm.code AS payment_method
     FROM orders o JOIN payment_methods pm ON pm.id = o.payment_method_id
@@ -5,11 +7,35 @@ const lock = async (db, id) => {
   return rows[0];
 };
 
-const list = async (db, page, limit) => {
-  const [rows] = await db.execute(`SELECT id, order_code, user_id,
-    recipient_name, total_amount, order_status, payment_status, created_at
-    FROM orders ORDER BY id DESC LIMIT ? OFFSET ?`,
-  [String(limit + 1), String((page - 1) * limit)]);
+// Buổi 14: lọc nằm trong WHERE nên LIMIT áp lên kết quả đã lọc.
+// "to" tính đến hết ngày: created_at < (to + 1 ngày).
+const buildOrderWhere = ({ q, status, payment, from, to }) => {
+  const conditions = [];
+  const params = [];
+  if (q) {
+    const pattern = `%${escapeLike(q)}%`;
+    conditions.push(`(o.order_code LIKE ? ESCAPE '!' OR o.recipient_name LIKE ? ESCAPE '!'
+      OR o.recipient_phone LIKE ? ESCAPE '!' OR u.email LIKE ? ESCAPE '!')`);
+    params.push(pattern, pattern, pattern, pattern);
+  }
+  if (status) { conditions.push("o.order_status = ?"); params.push(status); }
+  if (payment) { conditions.push("o.payment_status = ?"); params.push(payment); }
+  if (from) { conditions.push("o.created_at >= ?"); params.push(`${from} 00:00:00`); }
+  if (to) { conditions.push("o.created_at < DATE_ADD(?, INTERVAL 1 DAY)"); params.push(to); }
+  return { where: conditions.length ? `WHERE ${conditions.join(" AND ")}` : "", params };
+};
+
+const list = async (db, filters) => {
+  const { page, limit } = filters;
+  const { where, params } = buildOrderWhere(filters);
+  const [rows] = await db.execute(`SELECT o.id, o.order_code, o.user_id,
+    u.email AS customer_email, o.recipient_name, o.recipient_phone,
+    o.total_amount, o.order_status, o.payment_status,
+    pm.code AS payment_method, o.created_at
+    FROM orders o JOIN users u ON u.id = o.user_id
+    JOIN payment_methods pm ON pm.id = o.payment_method_id
+    ${where} ORDER BY o.id DESC LIMIT ? OFFSET ?`,
+  [...params, String(limit + 1), String((page - 1) * limit)]);
   return { items: rows.slice(0, limit),
     pagination: { page, limit, has_next: rows.length > limit } };
 };
@@ -62,5 +88,5 @@ const cancelAttempts = async (db, id) => {
     WHERE order_id = ? AND status = 'PENDING'`, [id]);
 };
 
-module.exports = { lock, list, detail, change, history,
+module.exports = { lock, list, buildOrderWhere, detail, change, history,
   items, restore, cancelAttempts };

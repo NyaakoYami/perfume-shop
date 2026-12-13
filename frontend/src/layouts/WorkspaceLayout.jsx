@@ -5,10 +5,22 @@ import { useAuth } from "../contexts/AuthContext";
 
 const WorkspaceLayout = ({ title, basePath }) => {
   const { signOut } = useAuth();
+  const areaLinks = {
+    "/manager": [
+      { to: "/manager/products", label: "Sản phẩm" },
+      { to: "/manager/categories", label: "Danh mục", end: true },
+      { to: "/manager/orders", label: "Đơn hàng" },
+      { to: "/manager/reviews", label: "Kiểm duyệt đánh giá", end: true }
+    ],
+    "/admin": [
+      { to: "/admin/users", label: "Người dùng" },
+      { to: "/admin/managers/new", label: "Tạo Manager", end: true },
+      { to: "/manager", label: "Quản lý bán hàng", end: true }
+    ]
+  };
   const links = [
     { to: basePath, label: "Tổng quan", end: true },
-    ...(basePath === "/manager"
-      ? [{ to: "/manager/reviews", label: "Kiểm duyệt đánh giá", end: true }] : []),
+    ...(areaLinks[basePath] ?? []),
     { to: "/profile", label: "Hồ sơ", end: true },
     { to: "/", label: "Về cửa hàng", end: true }
   ];

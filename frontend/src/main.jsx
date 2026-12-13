@@ -9,6 +9,7 @@ import "./styles/shopping.css";
 import "./styles/christmas.css";
 import "./styles/orders.css";
 import "./styles/commerce.css";
+import "./styles/management.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

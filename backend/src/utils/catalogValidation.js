@@ -124,9 +124,23 @@ const productBody = (body) => {
   };
 };
 
+// Buổi 13: PUT có thể kèm expected_stock_quantity (tồn kho mà form đã đọc).
+// Máy chủ đối chiếu với tồn kho hiện tại để không ghi đè số đã đổi do đơn hàng.
+const productUpdateBody = (body) => {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    fail(400, "Body phải là một JSON object");
+  }
+  const { expected_stock_quantity: expected, ...rest } = body;
+  return {
+    ...productBody(rest),
+    expected_stock_quantity: Object.hasOwn(body, "expected_stock_quantity")
+      ? integer(expected, "expected_stock_quantity") : null
+  };
+};
+
 const statusBody = (body) => {
   object(body, ["status"], ["status"]);
   return status(body.status, ["ACTIVE", "INACTIVE", "DISCONTINUED"]);
 };
 
-module.exports = { categoryBody, productBody, statusBody };
+module.exports = { categoryBody, productBody, productUpdateBody, statusBody };

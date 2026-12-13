@@ -7,8 +7,7 @@ const nextStatus = {
   PROCESSING: "SHIPPING", SHIPPING: "DELIVERED", DELIVERED: "COMPLETED"
 };
 
-const list = (page, limit) => withTransaction((db) =>
-  model.list(db, page, limit));
+const list = (filters) => withTransaction((db) => model.list(db, filters));
 
 const detail = (id) => withTransaction(async (db) => {
   const order = await model.detail(db, id);

@@ -29,3 +29,6 @@ temp/
 
 # Hallmark design tool (screenshots, logs)
 .hallmark/
+
+# Ảnh Manager tải lên (Buổi 13) - không commit
+backend/uploads/

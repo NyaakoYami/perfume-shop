@@ -15,8 +15,12 @@ const detail = async (id, management = false) => {
 };
 
 const save = async (data, id = null) => withTransaction(async (db) => {
-  if (id !== null && !await products.lock(id, db)) {
-    fail(404, "Không tìm thấy sản phẩm");
+  const current = id === null ? null : await products.lock(id, db);
+  if (id !== null && !current) fail(404, "Không tìm thấy sản phẩm");
+  // Buổi 13: tồn kho đã đổi (vd. có đơn mới) kể từ lúc Manager mở form.
+  if (current && data.expected_stock_quantity != null &&
+    current.stock_quantity !== data.expected_stock_quantity) {
+    fail(409, `Tồn kho đã thay đổi thành ${current.stock_quantity}, hãy tải lại sản phẩm trước khi lưu`);
   }
   if (!await categories.find(data.category_id, db)) {
     fail(400, "Danh mục không tồn tại");

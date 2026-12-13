@@ -48,4 +48,41 @@ const review = (body, creating = false) => {
     ...(creating ? { order_item_id: parseId(body.order_item_id) } : {}) };
 };
 
-module.exports = { object, text, choice, page, review };
+// Buổi 14: bộ lọc danh sách đơn của Manager. Ô để trống được coi như không lọc.
+const ORDER_STATUSES = ["PENDING_PAYMENT", "PENDING_CONFIRMATION", "CONFIRMED",
+  "PROCESSING", "SHIPPING", "DELIVERED", "COMPLETED", "CANCELLED",
+  "DELIVERY_FAILED", "REFUND_REQUESTED", "REFUNDED"];
+const PAYMENT_STATUSES = ["UNPAID", "PAID", "FAILED", "REFUNDED"];
+
+const optional = (value) => {
+  if (value === undefined) return null;
+  if (typeof value !== "string") fail(400, "Query bị lặp hoặc sai kiểu");
+  return value.trim() || null;
+};
+
+const day = (value) => {
+  const text = optional(value);
+  if (text === null) return null;
+  const date = new Date(`${text}T00:00:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || Number.isNaN(date.getTime()) ||
+    date.toISOString().slice(0, 10) !== text) {
+    fail(400, "Ngày phải có dạng YYYY-MM-DD và có thật");
+  }
+  return text;
+};
+
+const orderFilters = (query) => {
+  const paging = page(query, ["q", "status", "payment", "from", "to"]);
+  const q = optional(query.q);
+  if (q !== null && [...q].length > 100) fail(400, "Từ khóa tối đa 100 ký tự");
+  const status = optional(query.status);
+  if (status !== null) choice(status, ORDER_STATUSES);
+  const payment = optional(query.payment);
+  if (payment !== null) choice(payment, PAYMENT_STATUSES);
+  const from = day(query.from);
+  const to = day(query.to);
+  if (from && to && from > to) fail(400, "Ngày bắt đầu không được sau ngày kết thúc");
+  return { ...paging, q, status, payment, from, to };
+};
+
+module.exports = { object, text, choice, page, review, optional, orderFilters };
