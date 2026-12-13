@@ -1,6 +1,6 @@
 const { SORTS } = require("../utils/productQuery");
 
-const escapeLike = (value) => value.replace(/[!%_]/g, (char) => `!${char}`);
+const { escapeLike } = require("../utils/sqlLike");
 
 const buildWhere = (query) => {
   const conditions = ["p.status = 'ACTIVE'", "c.status = 'ACTIVE'"];

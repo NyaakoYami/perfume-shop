@@ -14,10 +14,19 @@ import OrdersPage from "../pages/OrdersPage";
 import OrderDetailsPage from "../pages/OrderDetailsPage";
 import ReviewsPage from "../pages/ReviewsPage";
 import SimulatedPaymentPage from "../pages/manager/SimulatedPaymentPage";
+import ManagerDashboard from "../pages/manager/ManagerDashboard";
+import ManagerProductsPage from "../pages/manager/ManagerProductsPage";
+import ManagerProductEditor from "../pages/manager/ManagerProductEditor";
+import ManagerCategoriesPage from "../pages/manager/ManagerCategoriesPage";
+import ManagerOrdersPage from "../pages/manager/ManagerOrdersPage";
+import ManagerOrderDetailsPage from "../pages/manager/ManagerOrderDetailsPage";
+import AdminDashboard from "../pages/admin/AdminDashboard";
+import AdminUsersPage from "../pages/admin/AdminUsersPage";
+import AdminUserDetailsPage from "../pages/admin/AdminUserDetailsPage";
+import CreateManagerPage from "../pages/admin/CreateManagerPage";
 import ReviewModeration from "../components/reviews/ReviewModeration";
 import PageHeader from "../components/common/PageHeader";
 import { GuestOnly, RequireAuth } from "./AuthGuards";
-import PlaceholderPage from "../pages/PlaceholderPage";
 import NotFoundPage from "../pages/NotFoundPage";
 
 const AppRoutes = () => (
@@ -44,8 +53,13 @@ const AppRoutes = () => (
     </Route>
     <Route element={<RequireAuth roles={["MANAGER", "ADMIN"]} />}>
       <Route path="manager" element={<ManagerLayout />}>
-        <Route index element={<PlaceholderPage title="Tổng quan quản lý"
-          description="Nội dung tổng quan đang được cập nhật." />} />
+        <Route index element={<ManagerDashboard />} />
+        <Route path="products" element={<ManagerProductsPage />} />
+        <Route path="products/new" element={<ManagerProductEditor />} />
+        <Route path="products/:id/edit" element={<ManagerProductEditor />} />
+        <Route path="categories" element={<ManagerCategoriesPage />} />
+        <Route path="orders" element={<ManagerOrdersPage />} />
+        <Route path="orders/:id" element={<ManagerOrderDetailsPage />} />
         <Route path="orders/:id/payment" element={<SimulatedPaymentPage />} />
         <Route path="reviews" element={<><PageHeader title="Kiểm duyệt đánh giá" /><ReviewModeration /></>} />
         <Route path="*" element={<NotFoundPage />} />
@@ -53,8 +67,10 @@ const AppRoutes = () => (
     </Route>
     <Route element={<RequireAuth roles={["ADMIN"]} />}>
       <Route path="admin" element={<AdminLayout />}>
-        <Route index element={<PlaceholderPage title="Tổng quan quản trị"
-          description="Nội dung tổng quan đang được cập nhật." />} />
+        <Route index element={<AdminDashboard />} />
+        <Route path="users" element={<AdminUsersPage />} />
+        <Route path="users/:id" element={<AdminUserDetailsPage />} />
+        <Route path="managers/new" element={<CreateManagerPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Route>

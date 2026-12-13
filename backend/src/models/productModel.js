@@ -37,7 +37,7 @@ const find = async (id, management = false, db = pool) => {
 
 const lock = async (id, db) => {
   const [rows] = await db.execute(
-    "SELECT id FROM products WHERE id = ? FOR UPDATE", [id]
+    "SELECT id, stock_quantity FROM products WHERE id = ? FOR UPDATE", [id]
   );
   return rows[0];
 };

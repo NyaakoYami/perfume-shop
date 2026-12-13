@@ -12,12 +12,19 @@ const orderRoutes = require("./routes/orderRoutes");
 const checkoutRoutes = require("./routes/checkoutRoutes");
 const orderWorkflowRoutes = require("./routes/orderWorkflowRoutes");
 const purchaseActionRoutes = require("./routes/purchaseActionRoutes");
+const adminUserRoutes = require("./routes/adminUserRoutes");
 const errorHandler = require("./middlewares/errorHandler");
+const { uploadRoot } = require("./services/uploadService");
 
 const app = express();
 
 app.use(cors({ origin: process.env.FRONTEND_URL }));
 app.use(express.json());
+// Buổi 13: ảnh Manager tải lên (chỉ tệp .webp do máy chủ tạo).
+app.use("/uploads", express.static(uploadRoot(), {
+  index: false, dotfiles: "deny", maxAge: "7d",
+  setHeaders: (res) => res.set("X-Content-Type-Options", "nosniff")
+}));
 
 app.get("/", (req, res) => {
   res.json({ message: "Yami Perfume API is running" });
@@ -33,6 +40,7 @@ app.use("/api/cart", cartRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/checkout", checkoutRoutes);
 app.use("/api/management", orderWorkflowRoutes);
+app.use("/api/admin", adminUserRoutes);
 app.use("/api", purchaseActionRoutes);
 
 app.use((req, res) => {

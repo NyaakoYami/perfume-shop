@@ -46,7 +46,8 @@ const SimulatedPaymentPage = () => {
   return (
     <>
       <PageHeader title="Cổng thanh toán mô phỏng" />
-      <Link to="/manager">Về tổng quan</Link>
+      {validProductId(id) ? <Link to={`/manager/orders/${id}`}>Về chi tiết đơn</Link>
+        : <Link to="/manager/orders">Về danh sách đơn</Link>}
       {validProductId(id) ? <Gateway key={id} id={id} />
         : <p role="alert">Mã đơn không hợp lệ.</p>}
     </>

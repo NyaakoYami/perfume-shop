@@ -13,7 +13,7 @@ npm run install:all
 ```
 
 1. Tạo CSDL: chạy `backend/database/schema.sql` (lệnh ở trên) – tạo 23 bảng.
-2. Sao chép `backend/.env.example` → `backend/.env`, điền `DB_USER`, `DB_PASSWORD` và `JWT_SECRET` (≥ 32 byte):
+2. Sao chép `backend/.env.example` → `backend/.env`, điền `DB_USER`, `DB_PASSWORD`, `JWT_SECRET` (≥ 32 byte) và `UPLOAD_PUBLIC_BASE_URL` (vd. `http://localhost:3000`, địa chỉ phục vụ ảnh Manager tải lên):
    `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
 3. Sao chép `frontend/.env.example` → `frontend/.env`.
 4. Chạy seeder trong thư mục `backend` (mỗi lệnh chạy lần 2 phải báo tạo 0 bản ghi):
@@ -50,7 +50,10 @@ Giao diện Giáng sinh được làm lại theo skill [Hallmark](https://github
 Token màu, font ở `frontend/src/styles/tokens.css`; quyết định thiết kế ghi ở đầu `frontend/src/styles/global.css`.
 ## Kiểm thử
 
-- Backend: `cd backend; npm test` (27 test, không cần MySQL).
-- Frontend: `cd frontend; npm run build`.
+- Backend: `cd backend; npm test` (46 test, không cần MySQL).
+- Frontend: `cd frontend; npm test; npm run build`.
 
-Xem thêm `docs/api-documentation.md` và `docs/BAO-CAO-TIEN-DO.md`.
+Ảnh sản phẩm Manager tải lên được lưu ở `backend/uploads/products/` (WebP) và không commit.
+Collection Postman: `docs/postman/yami-perfume.postman_collection.json`.
+
+Xem thêm `docs/api-documentation.md`, `docs/database-design.md`, `docs/project-plan.md` và `docs/BAO-CAO-TIEN-DO.md`.

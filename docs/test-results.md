@@ -52,3 +52,85 @@
 - Thử rollback bằng cách chèn tạm `throw new Error("THU_ROLLBACK_...")` (Buổi 04, 06, 07).
 - Token hết hạn (đổi `expiresIn` thành 5s) và tài khoản LOCKED.
 - Collection Postman (chưa export).
+
+---
+
+# Kết quả kiểm thử Buổi 13–15 (Long)
+
+- **Người thực hiện:** Long
+- **Ngày:** 13/12/2026
+- **Môi trường:** Windows 10, Node.js 24, MySQL 8.4.7 (InnoDB, REPEATABLE READ), Chrome headless 1280px và 375px
+- **Dữ liệu:** chạy đủ seeder trong README (`seed:products -- --hide-demo`, `seed:reviews`), 1695 đơn mẫu `DG-` có trước ngày kiểm thử
+- **Cách chạy:** kịch bản gọi API thật và đối chiếu bằng truy vấn SQL; chạy 2 lần liên tiếp, **84/84 ca đạt cả 2 lần** (B13 29, B14 22, B15 33)
+
+## Buổi 13 – Catalog và tải ảnh (29/29)
+| Kiểm tra | Kết quả |
+|---|---|
+| Upload: không token / Customer / thiếu tệp | 401 / 403 / 400 ✅ |
+| Tệp text đặt tên `.png`, tệp SVG, tệp 5 MB + 10 byte | 400 / 400 / 400 ✅ |
+| PNG 2400×1800 (60 724 byte) | 201, lưu WebP 1600×1200, 3 486 byte; phục vụ kèm `X-Content-Type-Options: nosniff` ✅ |
+| JPEG | 201 ✅ |
+| `/uploads/../.env` | 404, không đọc được tệp ngoài thư mục ✅ |
+| Tạo sản phẩm kèm 2 ảnh | 201, ảnh đầu là `thumbnail` ✅ |
+| Đổi thứ tự ảnh / bỏ ảnh | `thumbnail` đổi theo ảnh đầu; `product_images` còn đúng 1 dòng ✅ |
+| `expected_stock_quantity: "10"` (chuỗi) | 400 ✅ |
+| **Kho cạnh tranh:** Manager mở form khi kho = 10 → khách đặt 1 đơn (kho 9) → Manager lưu kho 50 kèm `expected_stock_quantity: 10` | 409 "Tồn kho đã thay đổi thành 9…", kho vẫn 9 (sản phẩm 332, đơn `ORD-cc1eda87…`) ✅ |
+| Lưu lại với `expected_stock_quantity: 9` | 200 ✅ |
+| Ẩn danh mục của sản phẩm ACTIVE | Công khai 404, trang quản lý vẫn 200; mở lại danh mục ✅ |
+| Xóa danh mục đang có sản phẩm / danh mục trống | 409 / 200 ✅ |
+| Ngừng bán → khôi phục | Công khai 404 → ACTIVE 200 ✅ |
+
+## Buổi 14 – Lọc đơn hàng (22/22)
+| Kiểm tra | Kết quả |
+|---|---|
+| `q` = mã đơn / email customer02 / `%` | đúng 1 đơn / chỉ đơn của customer02 / 0 dòng (đã thoát ký tự LIKE) ✅ |
+| `status=PENDING_CONFIRMATION&payment=UNPAID` | mọi dòng đúng cả hai điều kiện ✅ |
+| **Lọc trước LIMIT:** cùng bộ lọc với `limit=1` | trả 1 đơn khớp, `has_next` đúng với số đơn khớp đếm bằng SQL ✅ |
+| `to=2026-12-13` (hôm nay) | gồm đơn vừa tạo lúc 15:17 (tính đến hết ngày) ✅ |
+| `to=2026-12-12` | loại đơn hôm nay ✅ |
+| `from=2026-12-13` | gồm đơn hôm nay (từ 00:00:00) ✅ |
+| `status=SHIPPED`, `payment=SUCCESS`, `from=2026-02-30`, `from` > `to`, `sort=id`, `status` lặp, `limit=51` | 400 cả 7 ca ✅ |
+| Guest / Customer | 401 / 403 ✅ |
+| **Hai người quản lý cùng lúc:** Manager xác nhận và Admin hủy cùng một đơn | 200 và 200 chạy lần lượt (xác nhận trước, hủy sau vì CONFIRMED vẫn được hủy); cuối cùng CANCELLED, kho 47 → 48 (hoàn đúng 1 lần), lịch sử 3 dòng ✅ |
+| Hai request hủy cùng một đơn | cả hai 200, kho +1 đúng một lần ✅ |
+| `collect-cod` gửi 2 lần cùng lúc | cả hai 200, bảng `payments` chỉ có 1 giao dịch ✅ |
+
+## Buổi 15 – Quản trị người dùng (33/33)
+| Kiểm tra | Kết quả |
+|---|---|
+| Guest / Manager / Customer gọi `/api/admin/users` | 401 / 403 / 403 ✅ |
+| `role=CUSTOMER&status=ACTIVE&limit=5` | 5 dòng đúng điều kiện, `has_next = true`; phản hồi không có `password` ✅ |
+| `q=reviewer0` | 9 tài khoản ✅ |
+| Tạo Manager | 201, vai trò MANAGER, không có `password_hash`; gửi lại 409; gửi kèm `role` 400 ✅ |
+| Chi tiết / id không tồn tại / id `abc` | 200 / 404 / 400 ✅ |
+| **JWT cũ sau khóa/mở khóa** | token Manager 200 → khóa → token cũ 403, đăng nhập 403 → mở khóa → token cũ 200 ✅ |
+| Đổi vai trò sang CUSTOMER | token cũ gọi `/management` bị 403 ngay ✅ |
+| Gửi lại cùng giá trị / role sai / thêm trường lạ | 200 / 400 / 400 ✅ |
+| Admin tự khóa / tự hạ vai trò | 409 / 409 ✅ |
+| **Hai Admin khóa nhau cùng lúc** (5 vòng) | mỗi vòng đúng một request 200, request kia 403 (Admin đã bị khóa khi tới lượt); luôn còn 1 Admin ACTIVE ✅ |
+| **Rollback:** chèn tạm `throw new Error("THU_ROLLBACK_BUOI_15")` sau lệnh UPDATE trong `adminUserService.change`, đổi role và status của customer02 | 500 "Lỗi hệ thống"; CSDL vẫn CUSTOMER/ACTIVE; `performance_schema.data_locks` = 0. Đã xóa dòng thử ✅ |
+
+## Giao diện Buổi 13–15 (Chrome headless, backend thật)
+27 trang/ca ở 1280px và 375px: tìm thấy nội dung mong đợi, **0 lỗi console, 0 phản hồi 5xx, không cuộn ngang**.
+
+| Trang | Kết quả |
+|---|---|
+| `/manager` | 332 sản phẩm, 312 đang bán, 30 đang bán nhưng hết kho (tô đỏ), 11 danh mục (7 hiển thị) ✅ |
+| `/manager/products?q=chanel` | 20 sản phẩm khớp; nhập "B13" vào form rồi Lọc → URL `?q=B13`, 2 dòng ✅ |
+| `/manager/products/new`, `/manager/products/332/edit` | form 2 cột (1 cột ở 375px), bộ ảnh có Lên/Xuống/Bỏ, gợi ý "Lúc mở form: 48" ✅ |
+| `/manager/categories` | bảng + sửa tại dòng + form thêm ✅ |
+| `/manager/orders?status=COMPLETED`, `?status=XYZ` | bảng đơn / báo "Trạng thái đơn không hợp lệ" + nút Xóa bộ lọc ✅ |
+| `/manager/orders/:id` (đơn COD đã thu) | nút "Chuyển sang: Hoàn tất", bảng snapshot, lịch sử 5 bước ✅ |
+| `/admin`, `/admin/users?role=MANAGER`, `/admin/managers/new` | hiển thị đúng ✅ |
+| `/admin/users/4` (chính mình) | "Đây là tài khoản của bạn", ô vai trò/trạng thái bị khóa ✅ |
+| Customer mở `/manager/products`, `/admin/users` | "Không có quyền truy cập" ✅ |
+
+Sau khi xem ảnh chụp đã sửa: chữ "Chưa có" tràn ô ảnh 48px; link quay lại dính sát tiêu đề trang chi tiết.
+
+## Kiểm thử tự động
+- `cd backend; npm test` – 46/46 (thêm 19 test cho Buổi 13–15).
+- `cd frontend; npm test` – 7/7; `npm run build` – thành công.
+
+## Chưa làm
+- Chưa chạy collection Postman bằng Postman/newman. Các endpoint trong collection đã được kịch bản trên gọi thật.
+- Chưa thử lỗi 503 (deadlock/timeout) của API quản trị.

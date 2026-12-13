@@ -53,6 +53,42 @@ Luồng xử lý (từ Buổi 04): Router → Controller (kiểm tra đầu vào
 | GET | /management/reviews | Manager/Admin |
 | PATCH | /management/reviews/:id/status | Manager/Admin – VISIBLE/HIDDEN (+reason) |
 
+## Quản lý catalog và tải ảnh (Buổi 13 – Long)
+| Method | Đường dẫn | Quyền | Ghi chú |
+|---|---|---|---|
+| POST | /management/uploads | Manager/Admin | `multipart/form-data`, trường `image`, 1 tệp JPEG/PNG/WebP/GIF ≤ 5 MB → 201 `{ url }`. Máy chủ đọc nội dung bằng sharp, chuyển WebP (cạnh dài ≤ 1600px), lưu `backend/uploads/products/<uuid>.webp`, phục vụ ở `/uploads/...`. Thiếu tệp, sai loại, quá 5 MB, không phải ảnh → 400 |
+| PUT | /products/:id | Manager/Admin | Thêm trường tùy chọn `expected_stock_quantity` (số nguyên ≥ 0): tồn kho lúc mở form. Khác tồn kho hiện tại (đọc `FOR UPDATE`) → **409**, không ghi gì. Không gửi thì giữ cách cũ của Buổi 04 |
+
+Biến môi trường mới: `UPLOAD_PUBLIC_BASE_URL` (vd. `http://localhost:3000`), tùy chọn `UPLOAD_DIR`. Thư mục `backend/uploads/` không commit.
+
+## Quản lý đơn hàng (Buổi 14 – Long)
+| Method | Đường dẫn | Quyền | Ghi chú |
+|---|---|---|---|
+| GET | /management/orders | Manager/Admin | Query: `q` (mã đơn, tên/điện thoại người nhận, email khách; ≤ 100 ký tự), `status` (trạng thái đơn), `payment` (UNPAID/PAID/FAILED/REFUNDED), `from`, `to` (`YYYY-MM-DD`, `to` tính đến hết ngày), `page`, `limit` (≤ 50). Lọc trong `WHERE` trước `LIMIT`. Tham số lạ/lặp, ngày không có thật, `from` > `to` → 400. Mỗi dòng có thêm `customer_email`, `recipient_phone`, `payment_method` |
+
+## Quản trị người dùng (Buổi 15 – Long)
+Router `adminUserRoutes` gắn tại `/api/admin` (trước `purchaseActionRoutes`), mọi route cần Admin (401/403). Không bao giờ trả `password_hash`.
+
+| Method | Đường dẫn | Ghi chú |
+|---|---|---|
+| GET | /admin/users | `q` (họ tên, email, điện thoại), `role` (CUSTOMER/MANAGER/ADMIN), `status` (ACTIVE/LOCKED/DISABLED), `page`, `limit` – `pagination.has_next` |
+| GET | /admin/users/:id | Thêm `order_count`; không có → 404 |
+| POST | /admin/managers | `full_name, email, phone, password` (cùng quy tắc đăng ký) → 201 tài khoản MANAGER; trùng email/điện thoại → 409 |
+| PATCH | /admin/users/:id/role | `{ role }` |
+| PATCH | /admin/users/:id/status | `{ status }` |
+
+Quy tắc khi đổi vai trò/trạng thái (`adminUserService.change`, một transaction):
+1. Khóa dòng `ADMIN` của bảng `roles` (`FOR UPDATE`) – khóa chung để các thao tác phân quyền chạy lần lượt.
+2. Đọc lại Admin đang thao tác: không còn ACTIVE ADMIN (vừa bị Admin khác khóa) → 403.
+3. Tự đổi chính mình → 409. Thay đổi làm mất Admin ACTIVE cuối cùng → 409.
+4. Gửi lại giá trị đang có → 200, không ghi.
+
+Token cũ của tài khoản bị khóa vẫn hợp lệ về chữ ký, nhưng `requireAuth` đọc trạng thái trong CSDL ở mỗi request nên trả 403 ngay; mở khóa thì token cũ dùng lại được đến khi hết hạn.
+
+## Collection Postman
+`docs/postman/yami-perfume.postman_collection.json` – Buổi 03–07 và 13–15, chạy lần lượt theo thư mục.
+Trước khi chạy, điền biến `demoPassword` (mật khẩu tài khoản mẫu ở README). Token và mật khẩu đã xóa trước khi export.
+
 ## Điều chỉnh so với tài liệu mẫu
 - `productRoutes`, `categoryRoutes`, `purchaseActionRoutes` gắn middleware xác thực **theo từng route** thay vì `router.use(...)`.
   Lý do: với `router.use` trong `productRoutes`, request `GET/POST /api/products/:productId/reviews` của Buổi 07 bị chặn 401/403

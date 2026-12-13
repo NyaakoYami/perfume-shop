@@ -6,7 +6,10 @@ const orderStatusText = {
   SHIPPING: "Đang giao",
   DELIVERED: "Đã giao",
   COMPLETED: "Hoàn tất",
-  CANCELLED: "Đã hủy"
+  CANCELLED: "Đã hủy",
+  DELIVERY_FAILED: "Giao không thành công",
+  REFUND_REQUESTED: "Yêu cầu hoàn tiền",
+  REFUNDED: "Đã hoàn tiền"
 };
 
 const paymentStatusText = {

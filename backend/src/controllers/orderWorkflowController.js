@@ -3,8 +3,7 @@ const v = require("../utils/workflowValidation");
 const { parseId } = require("../utils/catalogHelpers");
 
 const list = async (req, res) => {
-  const { page, limit } = v.page(req.query);
-  res.json({ success: true, data: await service.list(page, limit) });
+  res.json({ success: true, data: await service.list(v.orderFilters(req.query)) });
 };
 
 const detail = async (req, res) => {

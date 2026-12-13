@@ -1,6 +1,6 @@
 const service = require("../services/productService");
 const productSearch = require("../services/productSearchService");
-const { productBody, statusBody } = require("../utils/catalogValidation");
+const { productBody, productUpdateBody, statusBody } = require("../utils/catalogValidation");
 const { parseId } = require("../utils/catalogHelpers");
 const { parseProductQuery } = require("../utils/productQuery");
 
@@ -31,7 +31,7 @@ const create = async (req, res) => {
 
 const update = async (req, res) => {
   const id = parseId(req.params.id);
-  const data = await service.save(productBody(req.body), id);
+  const data = await service.save(productUpdateBody(req.body), id);
   res.json({ success: true, data });
 };
 
