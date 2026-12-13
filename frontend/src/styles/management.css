@@ -35,7 +35,9 @@
 .data-table .cell-title small { color: var(--color-muted); }
 .data-table button { min-height: 36px; padding-inline: var(--space-sm); font-size: var(--text-sm); }
 .thumb { width: 48px; height: 48px; object-fit: contain; mix-blend-mode: multiply; background: var(--color-card); }
-.thumb.image-missing { display: grid; place-items: center; font-size: var(--text-xs); color: var(--color-muted); }
+.thumb.image-missing { display: grid; place-items: center; overflow: hidden; font-size: 0.625rem; line-height: 1.1; text-align: center; color: var(--color-muted); }
+/* Back link above a detail page header inside the workspace. */
+.content-grid > main > a:first-child { display: flex; width: fit-content; align-items: center; min-height: 44px; margin-bottom: var(--space-md); }
 .row-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center; }
 .row-actions [role="alert"] { flex-basis: 100%; }
 
@@ -77,6 +79,7 @@
 .action-panel { display: grid; gap: var(--space-md); max-width: 48rem; margin-block: var(--space-xl); padding-top: var(--space-lg); border-top: var(--rule-head) solid var(--color-ink); }
 .action-panel h2 { font-size: var(--text-2xl); }
 .action-panel .row-actions { gap: var(--space-sm); }
+.action-panel form.row-actions { align-items: end; }
 .action-panel label { display: grid; gap: var(--space-2xs); }
 .action-panel p:not([role]) { color: var(--color-muted); font-size: var(--text-sm); }
 

@@ -21,6 +21,9 @@
 | 09 | Đăng ký/đăng nhập giao diện, khôi phục phiên, route guard theo vai trò, hồ sơ | Chính | ✅ Hoàn thành | ✅ Với backend thật | |
 | 10 | Danh sách + chi tiết sản phẩm, ảnh, đánh giá, thêm vào giỏ | Chính | ✅ Hoàn thành | ✅ Với backend thật | |
 | 11 | Bộ lọc theo URL, trang giỏ hàng: sửa số lượng, xóa, tạm tính | Chính | ✅ Hoàn thành | ✅ Với backend thật | Đã sửa lỗi ô danh mục |
+| 13 | Upload ảnh (multer + sharp, WebP), `expected_stock_quantity` khi PUT, bảng/form sản phẩm, danh mục, tổng quan catalog | Long | ✅ Hoàn thành | ✅ MySQL 8.4 thật: 29/29 ca, kho cạnh tranh 409; giao diện 1280/375px | Cần `UPLOAD_PUBLIC_BASE_URL` |
+| 14 | Quản lý đơn: lọc q/status/payment/from/to ở máy chủ, chi tiết, chuyển bước, hủy + hoàn kho, thu COD | Long | ✅ Hoàn thành | ✅ 22/22 ca, xử lý vs hủy đồng thời hoàn kho 1 lần | |
+| 15 | Quản trị người dùng `/api/admin`, tạo Manager, đổi role/status, khóa chung ADMIN; giao diện Admin | Long | ✅ Hoàn thành | ✅ 33/33 ca, hai Admin khóa nhau còn 1 ACTIVE, rollback THU_ROLLBACK_BUOI_15 | |
 
 Chi tiết: `docs/test-results.md`. Kịch bản API tự động 96/96 ca đạt; `npm test` backend 27/27; frontend build thành công.
 
@@ -31,8 +34,8 @@ Chi tiết: `docs/test-results.md`. Kịch bản API tự động 96/96 ca đạ
 |---|---|---|
 | 1 | Thử rollback bằng dòng `throw new Error("THU_ROLLBACK_...")` tạm thời | 04, 06, 07 |
 | 2 | Thử token hết hạn (`expiresIn` 5s) và tài khoản LOCKED | 03, 09 |
-| 3 | Tạo và export collection Postman (xóa token trước khi export) | 03–07 |
-| 4 | Viết `docs/database-design.md` (kết quả SHOW TABLES/SHOW CREATE TABLE) và `docs/project-plan.md` (sơ đồ route, phân công) | 02, 08 |
+| 3 | ~~Tạo và export collection Postman~~ – ✅ Long, `docs/postman/` | 03–07 |
+| 4 | ~~`docs/database-design.md`, `docs/project-plan.md`~~ – ✅ Long | 02, 08 |
 | 5 | Chụp ảnh desktop/mobile các trang để nộp | 08–11 |
 | 6 | Tạo nhánh `develop`/`feature/*` và làm việc qua Pull Request | 01 |
 | 7 | Điền checklist cuối mỗi tài liệu (tên: Chính) và ghi ngày hoàn tất | 01–11 |
@@ -41,8 +44,8 @@ Chi tiết: `docs/test-results.md`. Kịch bản API tự động 96/96 ca đạ
 | Buổi | Nội dung dự kiến | Trạng thái |
 |---|---|---|
 | 12 | Trang Checkout (người nhận, vận chuyển, thanh toán, tạo đơn) và Lịch sử đơn hàng | ⏳ Chưa làm – `/checkout`, `/orders` đang là trang tạm |
-| 13 | Upload ảnh sản phẩm từ thiết bị; giao diện quản lý sản phẩm | ⏳ Chưa làm |
-| 14 | Giao diện Manager/Admin (quản lý đơn, danh mục, đánh giá) | ⏳ Chưa làm – `/manager`, `/admin` đang là trang tạm |
+| 13 | Upload ảnh, quản lý sản phẩm và danh mục | ✅ Long – xem bảng mục 1 |
+| 14–15 | Quản lý đơn hàng (Manager), quản trị người dùng (Admin) | ✅ Long – xem bảng mục 1 |
 | 16 | Tích hợp thanh toán Sandbox thật, giao diện đánh giá | ⏳ Chưa làm |
 | 19 | Deploy, cấu hình SPA fallback | ⏳ Chưa làm |
 | – | Bảng mở rộng chưa có API: addresses, coupons, notifications, audit_logs, system_settings, comments, review_images | ⏳ Chưa làm |
