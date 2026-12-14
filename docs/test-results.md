@@ -134,3 +134,22 @@ Sau khi xem ảnh chụp đã sửa: chữ "Chưa có" tràn ô ảnh 48px; link
 ## Chưa làm
 - Chưa chạy collection Postman bằng Postman/newman. Các endpoint trong collection đã được kịch bản trên gọi thật.
 - Chưa thử lỗi 503 (deadlock/timeout) của API quản trị.
+
+
+## Buổi 12, 16 và thống kê Admin – chạy thật ngày 14/12/2026 (Chính)
+
+Môi trường: **MariaDB 10.11** (không phải MySQL 8) với schema và seeder của dự án, backend + Vite dev, chạy bằng trình duyệt tự động. Cần chạy lại trên MySQL 8.0.16+ trước khi nộp.
+
+| Luồng | Kết quả |
+|---|---|
+| Tìm "Chanel" → 20 sản phẩm; lọc theo danh mục → 71 sản phẩm | Đạt |
+| Chi tiết → thêm 2 sản phẩm vào giỏ → Checkout COD (586.000 ₫ gồm phí ship 30.000 ₫) | Đạt, đơn mới `PENDING_CONFIRMATION` |
+| Manager: xác nhận → chuẩn bị → giao → đã giao → ghi nhận COD → hoàn tất | Đạt, lịch sử trạng thái đủ 6 dòng |
+| Customer: xem đơn, đánh giá sau mua, "Đánh giá của tôi" | Đạt, dòng đã đánh giá hiện "Đã đánh giá 5/5" |
+| SIMULATED: tạo phiên → FAILED → phiên mới → SUCCESS | Đạt, đơn `PENDING_CONFIRMATION`/`PAID`, kho không trừ thêm |
+| Hủy đơn COD: kho 15 → 18; hủy lần 2 | Đạt, hoàn kho đúng 1 lần |
+| Customer khác xem đơn của người khác | 404 |
+| `GET /api/admin/stats`: Admin 200, Customer 403, Guest 401 | Đạt |
+| Trang `/admin` hiện doanh thu, đơn hôm nay, doanh thu 6 tháng, trạng thái, sản phẩm bán chạy | Đạt |
+
+Chưa kiểm tra: rollback bằng `THU_ROLLBACK`, token hết hạn, màn hình 375px của các trang mới.
