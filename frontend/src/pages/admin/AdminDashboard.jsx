@@ -74,7 +74,11 @@ const AdminDashboard = () => {
         <li><Link to="/admin/users">Quản lý người dùng <span>Tìm, lọc, khóa, đổi vai trò</span></Link></li>
         <li><Link to="/admin/users?status=LOCKED">Tài khoản đang bị khóa <span>Xem và mở khóa</span></Link></li>
         <li><Link to="/admin/managers/new">Tạo tài khoản Manager <span>Cấp quyền quản lý cửa hàng</span></Link></li>
-        <li><Link to="/manager">Quản lý bán hàng <span>Sản phẩm, danh mục, đơn hàng</span></Link></li>
+        <li><Link to="/manager">Tổng quan bán hàng <span>Việc cần xử lý của cửa hàng</span></Link></li>
+        <li><Link to="/manager/products">Sản phẩm và danh mục <span>Thêm, sửa, ẩn, tồn kho</span></Link></li>
+        <li><Link to="/manager/orders">Đơn hàng <span>Duyệt đơn, sửa sản phẩm, áp mã giảm giá</span></Link></li>
+        <li><Link to="/manager/coupons">Mã giảm giá <span>Tạo và chỉnh sửa mã NOEL</span></Link></li>
+        <li><Link to="/manager/reviews">Kiểm duyệt đánh giá <span>Ẩn hiện, xem đơn đã mua</span></Link></li>
       </ul>
     </>
   );

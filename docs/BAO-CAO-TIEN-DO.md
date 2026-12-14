@@ -26,7 +26,7 @@
 | 14 | Quản lý đơn: lọc q/status/payment/from/to ở máy chủ, chi tiết, chuyển bước, hủy + hoàn kho, thu COD | Long | ✅ Hoàn thành | ✅ 22/22 ca, xử lý vs hủy đồng thời hoàn kho 1 lần | |
 | 15 | Quản trị người dùng `/api/admin`, tạo Manager, đổi role/status, khóa chung ADMIN; giao diện Admin | Long | ✅ Hoàn thành | ✅ 33/33 ca, hai Admin khóa nhau còn 1 ACTIVE, rollback THU_ROLLBACK_BUOI_15 | |
 | 16 | Thanh toán mô phỏng + đánh giá: API `GET /management/orders/:id/payments`, `GET /reviews/my-reviews`; giao diện đơn/thanh toán, Đánh giá của tôi, kiểm duyệt đánh giá | Chính | ✅ Hoàn thành (code) | ✅ Đã chạy thử FAILED → SUCCESS | `ENABLE_MOCK_PAYMENT=true` |
-| 16+ | Quản lý đơn hàng cho Manager (tăng/giảm/thêm/bớt sản phẩm, áp/gỡ mã), mã giảm giá NOEL10/20/50 + VAT 8%, trang tạo/sửa mã giảm giá, tổng quan quản lý, đánh giá kèm liên kết tới đơn hàng, chặn dùng lại mã theo từng khách | Chính | ✅ Hoàn thành | ✅ `npm test` backend + frontend, API và trình duyệt | `npm run migrate:vat`, `npm run seed:coupons` |
+| 16+ | Quản lý đơn hàng cho Manager (tăng/giảm/thêm/bớt sản phẩm, áp/gỡ mã), mã giảm giá NOEL10/20/50 + VAT 8%, trang tạo/sửa mã giảm giá, tổng quan quản lý, đánh giá kèm liên kết tới đơn hàng, chặn dùng lại mã theo từng khách | Chính | ✅ Hoàn thành | ✅ `npm test` backend + frontend, API và trình duyệt | `npm run migrate:vat`, `npm run seed:coupons`; menu Admin hiện đủ chức năng bán hàng |
 | – | Giao diện Giáng sinh (Hallmark) | Chính | ✅ Hoàn thành | ✅ Xem thử desktop | Đã merge qua PR |
 
 Chi tiết: `docs/test-results.md`. Kịch bản API tự động 96/96 ca đạt; `npm test` backend 46/46, frontend 7/7; frontend build thành công.

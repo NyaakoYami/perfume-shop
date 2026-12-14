@@ -4,19 +4,24 @@ import SiteFooter from "../components/common/SiteFooter";
 import { useAuth } from "../contexts/AuthContext";
 
 const WorkspaceLayout = ({ title, basePath }) => {
-  const { signOut } = useAuth();
+  const { user, signOut } = useAuth();
+  const managerLinks = [
+    { to: "/manager/products", label: "Sản phẩm" },
+    { to: "/manager/categories", label: "Danh mục", end: true },
+    { to: "/manager/orders", label: "Đơn hàng" },
+    { to: "/manager/coupons", label: "Mã giảm giá", end: true },
+    { to: "/manager/reviews", label: "Kiểm duyệt đánh giá", end: true }
+  ];
+  const isAdmin = user?.role === "ADMIN";
   const areaLinks = {
-    "/manager": [
-      { to: "/manager/products", label: "Sản phẩm" },
-      { to: "/manager/categories", label: "Danh mục", end: true },
-      { to: "/manager/orders", label: "Đơn hàng" },
-      { to: "/manager/coupons", label: "Mã giảm giá", end: true },
-      { to: "/manager/reviews", label: "Kiểm duyệt đánh giá", end: true }
-    ],
+    // Admin thấy đủ chức năng quản trị lẫn bán hàng ở cả hai khu vực.
+    "/manager": isAdmin
+      ? [...managerLinks, { to: "/admin", label: "Quản trị hệ thống", end: true }]
+      : managerLinks,
     "/admin": [
       { to: "/admin/users", label: "Người dùng" },
       { to: "/admin/managers/new", label: "Tạo Manager", end: true },
-      { to: "/manager", label: "Quản lý bán hàng", end: true }
+      ...managerLinks
     ]
   };
   const links = [
