@@ -9,8 +9,8 @@
 
 /* ---------- Ledger: the dashboard figures, set like a printed tally ---------- */
 .ledger { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-lg) var(--gap-columns); margin: 0 0 var(--space-2xl); padding: 0; list-style: none; }
-.ledger li { display: grid; align-content: start; gap: var(--space-2xs); padding-top: var(--space-md); border-top: var(--rule-head) solid var(--color-ink); }
-.ledger strong { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-display-s); line-height: 1; letter-spacing: var(--tracking-display); color: var(--color-ink); font-variant-numeric: tabular-nums lining-nums; }
+.ledger li { min-width: 0; container-type: inline-size; display: grid; align-content: start; gap: var(--space-2xs); padding-top: var(--space-md); border-top: var(--rule-head) solid var(--color-ink); }
+.ledger strong { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.125rem, 9cqw, var(--text-display-s)); line-height: 1.1; overflow-wrap: anywhere; letter-spacing: var(--tracking-display); color: var(--color-ink); font-variant-numeric: tabular-nums lining-nums; }
 .ledger span { color: var(--color-muted); font-size: var(--text-sm); }
 .ledger a { width: fit-content; font-size: var(--text-sm); }
 .ledger li.is-alert strong { color: var(--color-holly); }
