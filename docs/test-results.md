@@ -156,7 +156,7 @@ Môi trường: **MariaDB 10.11** (không phải MySQL 8) với schema và seede
 
 | Kiểm tra | Kết quả |
 |---|---|
-| `npm test` backend (kèm 10 test mã giảm giá) và frontend 12 test | Đạt |
+| `npm test` backend (kèm 9 test mã giảm giá) và frontend 12 test | Đạt |
 | NOEL10/20/50: giảm trên tiền hàng trước VAT 8%, nhập thường/có khoảng trắng tự viết hoa | Đạt (vd. 4.960.000 − 496.000 → VAT 357.120 → tổng 4.851.120) |
 | Mã sai/không tồn tại, sai định dạng | 409 / 400, giỏ hàng được giữ nguyên |
 | Khách đã dùng mã (1 lần/khách): xem trước, đặt hàng, Manager áp lên đơn của khách đó | 409 "Bạn đã sử dụng mã … rồi"; khách khác vẫn dùng được; hủy đơn trả lại lượt |
