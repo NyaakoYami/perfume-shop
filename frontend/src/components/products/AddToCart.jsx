@@ -1,14 +1,16 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth, TOKEN_KEY } from "../../contexts/AuthContext";
 import { addOneToCart } from "../../services/catalogService";
 import { authError } from "../../services/authService";
+import Toast from "../common/Toast";
 
 const AddToCart = ({ id, stock }) => {
   const { user, signOut } = useAuth();
   const sending = useRef(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
+  const closeToast = useCallback(() => setMessage(null), []);
 
   const add = async () => {
     if (sending.current) return;
@@ -57,9 +59,7 @@ const AddToCart = ({ id, stock }) => {
         disabled={busy} onClick={add}>
         {busy ? "Đang thêm…" : "Thêm vào giỏ"}
       </button>
-      {message && (
-        <p role={message.error ? "alert" : "status"}>{message.text}</p>
-      )}
+      <Toast message={message} onClose={closeToast} />
     </>
   );
 };

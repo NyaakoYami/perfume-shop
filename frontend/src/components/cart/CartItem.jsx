@@ -10,12 +10,17 @@ const CartItem = ({ item, busy, mutate }) => {
 
   const save = (event) => {
     event.preventDefault();
-    if (!/^[1-9]\d*$/.test(quantity) || Number(quantity) > 2147483647) {
+    const text = quantity.trim();
+    if (/^0+$/.test(text)) {
+      setError("Số lượng nhập tối thiểu là 1.");
+      return;
+    }
+    if (!/^[1-9]\d*$/.test(text) || Number(text) > 2147483647) {
       setError("Số lượng phải là số nguyên từ 1 đến 2147483647.");
       return;
     }
     setError("");
-    mutate((token) => updateCartItem(item.id, Number(quantity), token));
+    mutate((token) => updateCartItem(item.id, Number(text), token));
   };
 
   return (
