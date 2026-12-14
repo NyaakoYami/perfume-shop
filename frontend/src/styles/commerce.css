@@ -1,3 +1,11 @@
 /* Buổi 16 - thanh toán và đánh giá. Màu và font lấy từ tokens.css. */
 .review-form button, .order-cancel button { justify-self: start; }
 .review-form select { max-width: 12rem; }
+
+/* ---------- Mã giảm giá ở trang đặt hàng ---------- */
+.coupon-box { display: grid; gap: var(--space-sm); }
+.coupon-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.coupon-row input { text-transform: uppercase; letter-spacing: .04em; max-width: 16rem; }
+.coupon-offers { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xs); font-size: var(--text-sm); }
+.coupon-offers li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-sm); }
+.coupon-offers span { color: var(--color-muted); }

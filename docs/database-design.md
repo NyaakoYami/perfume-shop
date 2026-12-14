@@ -40,7 +40,7 @@ trạng thái dùng `ENUM` hoặc `CHECK`; mọi khóa ngoại khai báo rõ nê
 | 10 | `shipping_methods` | 2.4 Dữ liệu nền cho đặt hàng | Phương thức vận chuyển và phí cơ bản. | Buổi 06 |
 | 11 | `payment_methods` | 2.4 Dữ liệu nền cho đặt hàng | Phương thức thanh toán: COD, SIMULATED. | Buổi 06, 07 |
 | 12 | `coupons` | 2.4 Dữ liệu nền cho đặt hàng | Mã giảm giá. | Chưa có API |
-| 13 | `orders` | 2.5 Đơn hàng và thanh toán | Đơn hàng: người nhận, tiền (tạm tính, phí ship, tổng), trạng thái đơn và thanh toán. | Buổi 06, 07, 12, 14 |
+| 13 | `orders` | 2.5 Đơn hàng và thanh toán | Đơn hàng: người nhận, tiền (tạm tính, giảm giá, VAT 8% `vat_amount`, phí ship, tổng), trạng thái đơn và thanh toán. Đơn cũ trước khi có VAT giữ `vat_amount = 0`. | Buổi 06, 07, 12, 14 |
 | 14 | `order_items` | 2.5 Đơn hàng và thanh toán | Snapshot sản phẩm lúc đặt (tên, đơn giá) để giá sau này đổi không ảnh hưởng đơn cũ. | Buổi 06 |
 | 15 | `order_status_histories` | 2.5 Đơn hàng và thanh toán | Lịch sử chuyển trạng thái đơn, ai đổi và ghi chú. | Buổi 07, 14 |
 | 16 | `payments` | 2.5 Đơn hàng và thanh toán | Giao dịch thanh toán (COD đã thu, phiên SIMULATED). | Buổi 07, 16 |
@@ -325,6 +325,7 @@ CREATE TABLE IF NOT EXISTS orders (
   subtotal DECIMAL(15,2) NOT NULL,
   shipping_fee DECIMAL(15,2) NOT NULL DEFAULT 0,
   discount_amount DECIMAL(15,2) NOT NULL DEFAULT 0,
+  vat_amount DECIMAL(15,2) NOT NULL DEFAULT 0,
   total_amount DECIMAL(15,2) NOT NULL,
   payment_method_id INT NOT NULL,
   payment_status ENUM('UNPAID', 'PAID', 'FAILED', 'REFUNDED') NOT NULL DEFAULT 'UNPAID',

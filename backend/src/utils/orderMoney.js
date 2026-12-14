@@ -17,4 +17,8 @@ const money = (value) => {
   return `${value / 100n}.${String(value % 100n).padStart(2, "0")}`;
 };
 
-module.exports = { cents, money };
+// VAT 8% tính trên tiền hàng sau giảm giá (chưa gồm phí vận chuyển), làm tròn xuống xu.
+const VAT_BASIS_POINTS = 800n;
+const vat = (taxable) => (taxable * VAT_BASIS_POINTS) / 10000n;
+
+module.exports = { cents, money, vat, VAT_BASIS_POINTS };

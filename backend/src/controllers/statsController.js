@@ -6,4 +6,8 @@ const overview = async (req, res) => {
   res.json({ success: true, data: { totals, by_status, by_month, top_products } });
 };
 
-module.exports = { overview };
+const managerOverview = async (req, res) => {
+  res.json({ success: true, data: await stats.managerOverview() });
+};
+
+module.exports = { overview, managerOverview };

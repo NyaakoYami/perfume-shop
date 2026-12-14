@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { orderLabel } from "../../utils/orderDisplay";
 import useAccountRequest from "../../hooks/useAccountRequest";
 import useAccountAction from "../../hooks/useAccountAction";
 import { getManagementReviews, moderateReview } from "../../services/commerceService";
@@ -25,6 +27,11 @@ const Row = ({ review, onDone }) => {
   return (
     <article className="order-card">
       <h3>Đánh giá #{review.id}, {review.rating}/5, {hidden ? "đang ẩn" : "đang hiển thị"}</h3>
+      <p className="review-source">
+        Sản phẩm: {review.product_name}. Khách: {review.customer_name} ({review.customer_email}).
+        {" "}Đơn đã mua: <Link to={`/manager/orders/${review.order_id}`}>{review.order_code}</Link>
+        {" "}({orderLabel(review.order_status)})
+      </p>
       {review.title && <p><strong>{review.title}</strong></p>}
       <p>{review.content}</p>
       <fieldset disabled={action.busy || action.locked}>

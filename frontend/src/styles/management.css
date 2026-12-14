@@ -22,7 +22,7 @@
 .task-list a:hover span { color: var(--color-accent); }
 
 /* ---------- Data tables: a ruled ledger that scrolls sideways on phones ---------- */
-.table-scroll { overflow-x: auto; margin-bottom: var(--space-md); border-top: var(--rule-head) solid var(--color-ink); }
+.table-scroll { position: relative; overflow-x: auto; margin-bottom: var(--space-md); border-top: var(--rule-head) solid var(--color-ink); }
 .data-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 .data-table caption { text-align: left; padding: var(--space-sm) 0; color: var(--color-muted); caption-side: bottom; }
 .data-table th { padding: var(--space-sm) var(--space-sm) var(--space-sm) 0; text-align: left; font-weight: 500; color: var(--color-muted); white-space: nowrap; border-bottom: var(--rule-hair) solid var(--color-rule); }
@@ -104,3 +104,16 @@
 .stat-bars li { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: var(--space-2xs) var(--space-sm); align-items: center; }
 .stat-bars li > span:last-child { grid-column: 2; font-size: var(--text-sm); color: var(--color-muted); }
 .stat-bar { display: block; height: 1rem; min-width: 2px; background: var(--color-ink); }
+
+/* ---------- Mã giảm giá và sửa đơn (Manager) ---------- */
+.coupon-form { display: grid; gap: var(--space-md); max-width: 40rem; margin-top: var(--space-xl); }
+.coupon-form fieldset, .order-editor fieldset { display: grid; gap: var(--space-sm); border: 0; padding: 0; margin: 0 0 var(--space-md); }
+.unlimited-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.unlimited-row input[type="text"], .unlimited-row input:not([type]) { max-width: 10rem; }
+.edit-lines, .edit-results { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xs); }
+.edit-lines li, .edit-results li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); padding-bottom: var(--space-xs); }
+.edit-name { flex: 1 1 14rem; }
+.edit-qty { display: inline-flex; align-items: center; gap: var(--space-xs); }
+.edit-qty input { width: 4rem; text-align: center; }
+.review-source { color: var(--color-muted); font-size: var(--text-sm); }
+.coupon-row input, .coupon-form input[name="code"] { text-transform: uppercase; }

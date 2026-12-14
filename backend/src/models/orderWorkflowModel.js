@@ -41,7 +41,8 @@ const list = async (db, filters) => {
 };
 
 const detail = async (db, id) => {
-  const [rows] = await db.execute(`SELECT o.*, pm.code AS payment_method
+  const [rows] = await db.execute(`SELECT o.*, pm.code AS payment_method,
+    (SELECT code FROM coupons WHERE id = o.coupon_id) AS coupon_code
     FROM orders o JOIN payment_methods pm ON pm.id = o.payment_method_id
     WHERE o.id = ?`, [id]);
   if (!rows[0]) return null;
@@ -88,5 +89,38 @@ const cancelAttempts = async (db, id) => {
     WHERE order_id = ? AND status = 'PENDING'`, [id]);
 };
 
+// Sửa đơn (Manager): đọc, đổi, xóa dòng hàng và cập nhật tổng tiền.
+const itemRows = async (db, id) => {
+  const [rows] = await db.execute(`SELECT id, product_id, product_name,
+    unit_price, quantity FROM order_items WHERE order_id = ? ORDER BY id`, [id]);
+  return rows;
+};
+
+const setItem = async (db, itemId, quantity, total) => {
+  await db.execute("UPDATE order_items SET quantity = ?, total_price = ? WHERE id = ?",
+    [quantity, total, itemId]);
+};
+
+const removeItem = async (db, itemId) => {
+  await db.execute("DELETE FROM order_items WHERE id = ?", [itemId]);
+};
+
+const take = async (db, productId, quantity) => {
+  const [result] = await db.execute(`UPDATE products SET stock_quantity = stock_quantity - ?
+    WHERE id = ? AND stock_quantity >= ?`, [quantity, productId, quantity]);
+  if (result.affectedRows !== 1) {
+    const error = new Error("Không đủ tồn kho");
+    error.statusCode = 409;
+    throw error;
+  }
+};
+
+const setTotals = async (db, id, totals) => {
+  await db.execute(`UPDATE orders SET subtotal = ?, discount_amount = ?,
+    vat_amount = ?, total_amount = ?, coupon_id = ? WHERE id = ?`,
+  [totals.subtotal, totals.discount_amount, totals.vat_amount,
+    totals.total_amount, totals.coupon_id, id]);
+};
+
 module.exports = { lock, list, buildOrderWhere, detail, change, history,
-  items, restore, cancelAttempts };
+  items, restore, cancelAttempts, itemRows, setItem, removeItem, take, setTotals };

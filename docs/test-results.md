@@ -152,4 +152,19 @@ Môi trường: **MariaDB 10.11** (không phải MySQL 8) với schema và seede
 | `GET /api/admin/stats`: Admin 200, Customer 403, Guest 401 | Đạt |
 | Trang `/admin` hiện doanh thu, đơn hôm nay, doanh thu 6 tháng, trạng thái, sản phẩm bán chạy | Đạt |
 
-Chưa kiểm tra: rollback bằng `THU_ROLLBACK`, token hết hạn, màn hình 375px của các trang mới.
+## Quản lý đơn, mã giảm giá, VAT (14/12/2026)
+
+| Kiểm tra | Kết quả |
+|---|---|
+| `npm test` backend (kèm 10 test mã giảm giá) và frontend 12 test | Đạt |
+| NOEL10/20/50: giảm trên tiền hàng trước VAT 8%, nhập thường/có khoảng trắng tự viết hoa | Đạt (vd. 4.960.000 − 496.000 → VAT 357.120 → tổng 4.851.120) |
+| Mã sai/không tồn tại, sai định dạng | 409 / 400, giỏ hàng được giữ nguyên |
+| Khách đã dùng mã (1 lần/khách): xem trước, đặt hàng, Manager áp lên đơn của khách đó | 409 "Bạn đã sử dụng mã … rồi"; khách khác vẫn dùng được; hủy đơn trả lại lượt |
+| Manager sửa đơn: tăng/giảm số lượng, thêm sản phẩm khác, áp/gỡ mã, quá tồn kho, trùng sản phẩm, danh sách rỗng, đơn đã xử lý, Customer gọi | Đạt: kho điều chỉnh đúng, 400/409/403 đúng chỗ, có dòng lịch sử |
+| Tạo/sửa/tạm ngưng mã giảm giá, trùng mã, ô "Không giới hạn" | Đạt |
+| Đánh giá → nhấp đơn hàng → mở `/manager/orders/:id` | Đạt |
+| Giao diện 375px: checkout, chi tiết đơn, tổng quan, đơn, đánh giá, mã giảm giá | Không tràn ngang |
+
+Hạn chế: kiểm thử trên MariaDB 10.11, chưa chạy trên MySQL 8; thời gian hiệu lực mã tính theo giờ máy chủ Node (không dùng `NOW()` của CSDL) nên không lệch múi giờ.
+
+Chưa kiểm tra: rollback bằng `THU_ROLLBACK`, token hết hạn.

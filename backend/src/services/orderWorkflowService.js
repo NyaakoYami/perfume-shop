@@ -1,6 +1,7 @@
 const model = require("../models/orderWorkflowModel");
 const withTransaction = require("../utils/withTransaction");
 const { fail } = require("../utils/catalogHelpers");
+const couponModel = require("../models/couponModel");
 
 const nextStatus = {
   PENDING_CONFIRMATION: "CONFIRMED", CONFIRMED: "PROCESSING",
@@ -46,6 +47,7 @@ const cancel = (id, actor, reason) => withTransaction(async (db) => {
   }
 
   await model.cancelAttempts(db, id);
+  await couponModel.clearUsage(db, id);
   for (const item of await model.items(db, id)) {
     await model.restore(db, item.product_id, item.quantity);
   }

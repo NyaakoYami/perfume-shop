@@ -165,6 +165,7 @@ CREATE TABLE IF NOT EXISTS orders (
   subtotal DECIMAL(15,2) NOT NULL,
   shipping_fee DECIMAL(15,2) NOT NULL DEFAULT 0,
   discount_amount DECIMAL(15,2) NOT NULL DEFAULT 0,
+  vat_amount DECIMAL(15,2) NOT NULL DEFAULT 0,
   total_amount DECIMAL(15,2) NOT NULL,
   payment_method_id INT NOT NULL,
   payment_status ENUM('UNPAID', 'PAID', 'FAILED', 'REFUNDED') NOT NULL DEFAULT 'UNPAID',
@@ -182,6 +183,7 @@ CREATE TABLE IF NOT EXISTS orders (
   CONSTRAINT chk_orders_2 CHECK (shipping_fee >= 0),
   CONSTRAINT chk_orders_3 CHECK (discount_amount >= 0),
   CONSTRAINT chk_orders_4 CHECK (total_amount >= 0),
+  CONSTRAINT chk_orders_vat CHECK (vat_amount >= 0),
   CONSTRAINT chk_orders_5 CHECK (order_status IN ('PENDING_PAYMENT', 'PENDING_CONFIRMATION',
     'CONFIRMED', 'PROCESSING', 'SHIPPING', 'DELIVERED', 'COMPLETED', 'CANCELLED',
     'DELIVERY_FAILED', 'REFUND_REQUESTED', 'REFUNDED'))

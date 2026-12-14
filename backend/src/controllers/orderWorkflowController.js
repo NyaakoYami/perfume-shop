@@ -1,5 +1,7 @@
 const service = require("../services/orderWorkflowService");
 const v = require("../utils/workflowValidation");
+const edits = require("../services/orderEditService");
+const { orderEditBody } = require("../utils/orderEditValidation");
 const { parseId } = require("../utils/catalogHelpers");
 
 const list = async (req, res) => {
@@ -26,4 +28,9 @@ const cancel = async (req, res) => {
   res.json({ success: true, data });
 };
 
-module.exports = { list, detail, change, cancel };
+const editItems = async (req, res) => {
+  const data = await edits.edit(parseId(req.params.id), orderEditBody(req.body), req.user.id);
+  res.json({ success: true, data });
+};
+
+module.exports = { list, detail, change, cancel, editItems };

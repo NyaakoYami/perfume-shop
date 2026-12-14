@@ -1,8 +1,8 @@
 # BÁO CÁO TIẾN ĐỘ – ĐỒ ÁN WEBSITE BÁN NƯỚC HOA (YAMI PERFUME)
 
 - **Người thực hiện:** Chính
-- **Ngày cập nhật:** 13/12/2026
-- **Phạm vi đã làm:** Buổi 01 → Buổi 16 (Buổi 12 và 16 đã viết code, chưa chạy thử với MySQL và trình duyệt)
+- **Ngày cập nhật:** 14/12/2026
+- **Phạm vi đã làm:** Buổi 01 → Buổi 16 và phần mở rộng "Quản lý đơn + Mã giảm giá" (đã chạy thử API và trình duyệt trên MariaDB 10.11; chưa chạy thử trên MySQL 8)
 - **Công nghệ:** React 19 + Vite 8 · Node.js + Express 5 · MySQL 8.0.16+ · JWT + bcrypt
 - **Mã nguồn:** https://github.com/NyaakoYami/perfume-shop (nhánh `main`)
 
@@ -21,11 +21,12 @@
 | 09 | Đăng ký/đăng nhập giao diện, khôi phục phiên, route guard theo vai trò, hồ sơ | Chính | ✅ Hoàn thành | ✅ Với backend thật | |
 | 10 | Danh sách + chi tiết sản phẩm, ảnh, đánh giá, thêm vào giỏ | Chính | ✅ Hoàn thành | ✅ Với backend thật | |
 | 11 | Bộ lọc theo URL, trang giỏ hàng: sửa số lượng, xóa, tạm tính | Chính | ✅ Hoàn thành | ✅ Với backend thật | Đã sửa lỗi ô danh mục |
-| 12 | Checkout COD/SIMULATED, danh sách đơn `has_next`, chi tiết đơn + lịch sử, hủy đơn, đánh giá sau mua | Chính | ✅ Hoàn thành (code) | ⚠️ Frontend build OK; **chưa chạy thử** với MySQL/trình duyệt | `useAccountRequest`, `useAccountAction` |
+| 12 | Checkout COD/SIMULATED, danh sách đơn `has_next`, chi tiết đơn + lịch sử, hủy đơn, đánh giá sau mua | Chính | ✅ Hoàn thành (code) | ✅ Đã chạy thử API + trình duyệt (desktop, 375px) | `useAccountRequest`, `useAccountAction` |
 | 13 | Upload ảnh (multer + sharp, WebP), `expected_stock_quantity` khi PUT, bảng/form sản phẩm, danh mục, tổng quan catalog | Long | ✅ Hoàn thành | ✅ MySQL 8.4 thật: 29/29 ca, kho cạnh tranh 409; giao diện 1280/375px | Cần `UPLOAD_PUBLIC_BASE_URL` |
 | 14 | Quản lý đơn: lọc q/status/payment/from/to ở máy chủ, chi tiết, chuyển bước, hủy + hoàn kho, thu COD | Long | ✅ Hoàn thành | ✅ 22/22 ca, xử lý vs hủy đồng thời hoàn kho 1 lần | |
 | 15 | Quản trị người dùng `/api/admin`, tạo Manager, đổi role/status, khóa chung ADMIN; giao diện Admin | Long | ✅ Hoàn thành | ✅ 33/33 ca, hai Admin khóa nhau còn 1 ACTIVE, rollback THU_ROLLBACK_BUOI_15 | |
-| 16 | Thanh toán mô phỏng + đánh giá: API `GET /management/orders/:id/payments`, `GET /reviews/my-reviews`; giao diện đơn/thanh toán, Đánh giá của tôi, kiểm duyệt đánh giá | Chính | ✅ Hoàn thành (code) | ⚠️ Build OK; **chưa chạy thử** FAILED → SUCCESS với MySQL | `ENABLE_MOCK_PAYMENT=true` |
+| 16 | Thanh toán mô phỏng + đánh giá: API `GET /management/orders/:id/payments`, `GET /reviews/my-reviews`; giao diện đơn/thanh toán, Đánh giá của tôi, kiểm duyệt đánh giá | Chính | ✅ Hoàn thành (code) | ✅ Đã chạy thử FAILED → SUCCESS | `ENABLE_MOCK_PAYMENT=true` |
+| 16+ | Quản lý đơn hàng cho Manager (tăng/giảm/thêm/bớt sản phẩm, áp/gỡ mã), mã giảm giá NOEL10/20/50 + VAT 8%, trang tạo/sửa mã giảm giá, tổng quan quản lý, đánh giá kèm liên kết tới đơn hàng, chặn dùng lại mã theo từng khách | Chính | ✅ Hoàn thành | ✅ `npm test` backend + frontend, API và trình duyệt | `npm run migrate:vat`, `npm run seed:coupons` |
 | – | Giao diện Giáng sinh (Hallmark) | Chính | ✅ Hoàn thành | ✅ Xem thử desktop | Đã merge qua PR |
 
 Chi tiết: `docs/test-results.md`. Kịch bản API tự động 96/96 ca đạt; `npm test` backend 46/46, frontend 7/7; frontend build thành công.

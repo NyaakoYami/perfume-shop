@@ -4,6 +4,7 @@ import PageHeader from "../../components/common/PageHeader";
 import EmptyState from "../../components/common/EmptyState";
 import { RequestError } from "../../components/products/CatalogUI";
 import ManagerOrderActions from "../../components/manager/ManagerOrderActions";
+import ManagerOrderEditor from "../../components/manager/ManagerOrderEditor";
 import useAccountRequest from "../../hooks/useAccountRequest";
 import { getManagementOrder } from "../../services/managerOrderService";
 import { priceText, validProductId } from "../../utils/catalogDisplay";
@@ -28,10 +29,13 @@ const OrderDetails = ({ id }) => {
         <dt>Thanh toán</dt><dd>{paymentLabel(order.payment_status)}, {paymentMethodLabel(order.payment_method)}</dd>
         <dt>Người nhận</dt><dd>{order.recipient_name}, {order.recipient_phone}</dd>
         <dt>Địa chỉ</dt><dd>{order.shipping_address}</dd>
+        {order.coupon_code && <><dt>Mã giảm giá</dt><dd>{order.coupon_code}</dd></>}
         {order.note && <><dt>Ghi chú của khách</dt><dd>{order.note}</dd></>}
         {order.cancel_reason && <><dt>Lý do hủy</dt><dd>{order.cancel_reason}</dd></>}
       </dl>
       <ManagerOrderActions key={`${order.order_status}:${order.payment_status}`} order={order} onDone={retry} />
+      <ManagerOrderEditor key={`${order.total_amount}:${order.coupon_code}:${order.items.map((i) => `${i.product_id}x${i.quantity}`).join(",")}`}
+        order={order} onDone={retry} />
       <section aria-labelledby="lines">
         <h2 id="lines">Sản phẩm (giá lúc đặt)</h2>
         <div className="table-scroll">
@@ -54,6 +58,11 @@ const OrderDetails = ({ id }) => {
         </div>
         <dl className="detail-list">
           <dt>Tạm tính</dt><dd>{priceText(order.subtotal)}</dd>
+          {Number(order.discount_amount) > 0 && (
+            <><dt>Giảm giá{order.coupon_code ? ` (${order.coupon_code})` : ""}</dt>
+              <dd>-{priceText(order.discount_amount)}</dd></>
+          )}
+          {Number(order.vat_amount) > 0 && <><dt>VAT 8%</dt><dd>{priceText(order.vat_amount)}</dd></>}
           <dt>Phí vận chuyển</dt><dd>{priceText(order.shipping_fee)}</dd>
           <dt>Tổng cộng</dt><dd><strong>{priceText(order.total_amount)}</strong></dd>
         </dl>
