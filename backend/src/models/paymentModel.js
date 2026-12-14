@@ -37,4 +37,11 @@ const orderPayment = async (db, id, status) => {
     [status, id]);
 };
 
-module.exports = { attempts, pending, insert, lock, result, orderPayment };
+// Hoàn tiền: các lần thanh toán thành công của đơn chuyển sang REFUNDED.
+const refundAll = async (db, orderId) => {
+  const [result] = await db.execute(`UPDATE payments SET status = 'REFUNDED'
+    WHERE order_id = ? AND status = 'SUCCESS'`, [orderId]);
+  return result.affectedRows;
+};
+
+module.exports = { attempts, pending, insert, lock, result, orderPayment, refundAll };

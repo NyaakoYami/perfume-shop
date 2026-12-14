@@ -113,3 +113,10 @@ Công thức: `Giảm giá = tiền hàng × % (tối đa max_discount)` → `VA
 | GET | /management/reviews | Manager/Admin | Mỗi đánh giá kèm `order_id`, `order_code`, `order_status`, `customer_name`, `product_name` để mở đúng đơn đã mua |
 
 Kiểm tra lượt dùng (409 kèm thông báo tiếng Việt): mã không tồn tại, tạm ngưng, ngoài thời gian, hết tổng lượt, **khách đã dùng hết lượt của mã** ("Bạn đã sử dụng mã NOEL50 rồi, mỗi khách chỉ dùng được 1 lần"), chưa đạt đơn tối thiểu. Hủy đơn sẽ trả lại lượt dùng.
+
+### Hoàn đơn đã giao (Manager/Admin)
+
+`PATCH /management/orders/:id/cancel` `{ reason }` nay còn dùng được cho đơn **DELIVERED** và **COMPLETED** (chỉ Manager/Admin; Customer vẫn chỉ hủy được đơn chưa xử lý và chưa thanh toán, đơn đã giao → 409):
+- Đơn đã thu tiền (`payment_status = PAID`): `order_status = REFUNDED`, `payment_status = REFUNDED`, các lần thanh toán `SUCCESS` chuyển `REFUNDED`.
+- Đơn COD đã giao nhưng chưa thu tiền: `order_status = CANCELLED`, không có khoản hoàn.
+- Cả hai trường hợp: cộng lại tồn kho từng sản phẩm, trả lại lượt dùng mã giảm giá, ghi lịch sử đơn. Gọi lại lần hai trả kết quả cũ, không hoàn kho thêm. Đơn hoàn không tính vào doanh thu.

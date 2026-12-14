@@ -165,6 +165,10 @@ Môi trường: **MariaDB 10.11** (không phải MySQL 8) với schema và seede
 | Đánh giá → nhấp đơn hàng → mở `/manager/orders/:id` | Đạt |
 | Giao diện 375px: checkout, chi tiết đơn, tổng quan, đơn, đánh giá, mã giảm giá | Không tràn ngang |
 
+| Hoàn đơn đã giao (Manager/Admin): COD đã thu → `REFUNDED`, kho +2, thanh toán `REFUNDED`; COD chưa thu → `CANCELLED`; đơn `COMPLETED` cũng hoàn được; gọi lại lần 2 không hoàn kho thêm | Đạt |
+| Customer hủy đơn đã giao / gọi API quản lý | 409 / 403 |
+| Đơn đang xử lý (`PROCESSING`) vẫn không hủy được bằng nút hoàn | 409 |
+
 Hạn chế: kiểm thử trên MariaDB 10.11, chưa chạy trên MySQL 8; thời gian hiệu lực mã tính theo giờ máy chủ Node (không dùng `NOW()` của CSDL) nên không lệch múi giờ.
 
 Chưa kiểm tra: rollback bằng `THU_ROLLBACK`, token hết hạn.

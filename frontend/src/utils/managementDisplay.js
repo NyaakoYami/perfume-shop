@@ -34,6 +34,9 @@ const nextStepBlocker = (order) => {
 const canCollectCod = (order) => order.payment_method === "COD" &&
   order.order_status === "DELIVERED" && order.payment_status === "UNPAID";
 
+// Manager/Admin được hoàn đơn đã giao: hoàn tiền (nếu đã thu), hoàn kho, trả lượt mã giảm giá.
+const canRefundDelivered = (order) => ["DELIVERED", "COMPLETED"].includes(order.order_status);
+
 // "Nước hoa Nữ Chanel" -> "nuoc-hoa-nu-chanel" (khớp quy tắc slug của backend).
 const slugify = (text) => text.normalize("NFD").replace(/[̀-ͯ]/g, "")
   .replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase()
@@ -41,4 +44,4 @@ const slugify = (text) => text.normalize("NFD").replace(/[̀-ͯ]/g, "")
 
 export { productStatusText, categoryStatusText, roleText, userStatusText,
   productStatusLabel, categoryStatusLabel, roleLabel, userStatusLabel,
-  paymentMethodLabel, nextOrderStatus, nextStepBlocker, canCollectCod, slugify };
+  paymentMethodLabel, nextOrderStatus, nextStepBlocker, canCollectCod, canRefundDelivered, slugify };
