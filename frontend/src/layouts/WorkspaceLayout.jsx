@@ -10,6 +10,7 @@ const WorkspaceLayout = ({ title, basePath }) => {
       { to: "/manager/products", label: "Sản phẩm" },
       { to: "/manager/categories", label: "Danh mục", end: true },
       { to: "/manager/orders", label: "Đơn hàng" },
+      { to: "/manager/coupons", label: "Mã giảm giá", end: true },
       { to: "/manager/reviews", label: "Kiểm duyệt đánh giá", end: true }
     ],
     "/admin": [

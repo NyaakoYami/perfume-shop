@@ -18,6 +18,7 @@ import ManagerDashboard from "../pages/manager/ManagerDashboard";
 import ManagerProductsPage from "../pages/manager/ManagerProductsPage";
 import ManagerProductEditor from "../pages/manager/ManagerProductEditor";
 import ManagerCategoriesPage from "../pages/manager/ManagerCategoriesPage";
+import ManagerCouponsPage from "../pages/manager/ManagerCouponsPage";
 import ManagerOrdersPage from "../pages/manager/ManagerOrdersPage";
 import ManagerOrderDetailsPage from "../pages/manager/ManagerOrderDetailsPage";
 import AdminDashboard from "../pages/admin/AdminDashboard";
@@ -59,6 +60,7 @@ const AppRoutes = () => (
         <Route path="products/:id/edit" element={<ManagerProductEditor />} />
         <Route path="categories" element={<ManagerCategoriesPage />} />
         <Route path="orders" element={<ManagerOrdersPage />} />
+        <Route path="coupons" element={<ManagerCouponsPage />} />
         <Route path="orders/:id" element={<ManagerOrderDetailsPage />} />
         <Route path="orders/:id/payment" element={<SimulatedPaymentPage />} />
         <Route path="reviews" element={<><PageHeader title="Kiểm duyệt đánh giá" /><ReviewModeration /></>} />

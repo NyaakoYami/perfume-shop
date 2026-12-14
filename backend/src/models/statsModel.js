@@ -42,4 +42,26 @@ const topProducts = async (limit) => {
   return rows;
 };
 
-module.exports = { totals, byStatus, revenueByMonth, topProducts };
+// Tổng quan cho Manager: việc cần xử lý hôm nay (đơn, kho, đánh giá, mã giảm giá).
+const managerOverview = async () => {
+  const [[orders]] = await pool.execute(`SELECT
+    COALESCE(SUM(order_status = 'PENDING_CONFIRMATION'), 0) AS pending_confirmation,
+    COALESCE(SUM(order_status = 'PENDING_PAYMENT'), 0) AS pending_payment,
+    COALESCE(SUM(order_status IN ('CONFIRMED', 'PROCESSING')), 0) AS preparing,
+    COALESCE(SUM(order_status = 'SHIPPING'), 0) AS shipping,
+    COALESCE(SUM(order_status = 'DELIVERED' AND payment_status = 'UNPAID'), 0) AS cod_to_collect,
+    COALESCE(SUM(DATE(created_at) = CURDATE()), 0) AS today_orders
+    FROM orders`);
+  const [[catalog]] = await pool.execute(`SELECT COUNT(*) AS products,
+    COALESCE(SUM(status = 'ACTIVE' AND stock_quantity = 0), 0) AS out_of_stock,
+    COALESCE(SUM(status = 'ACTIVE' AND stock_quantity BETWEEN 1 AND 5), 0) AS low_stock
+    FROM products`);
+  const [[reviews]] = await pool.execute(`SELECT COUNT(*) AS total,
+    COALESCE(SUM(status = 'HIDDEN'), 0) AS hidden FROM reviews`);
+  const now = new Date();
+  const [[coupons]] = await pool.execute(`SELECT COUNT(*) AS active FROM coupons
+    WHERE status = 'ACTIVE' AND start_date <= ? AND end_date >= ?`, [now, now]);
+  return { orders, catalog, reviews, coupons };
+};
+
+module.exports = { totals, byStatus, revenueByMonth, topProducts, managerOverview };

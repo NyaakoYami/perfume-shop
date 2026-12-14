@@ -48,6 +48,10 @@ const OrderDetails = ({ id }) => {
           </article>
         ))}
         <p>Tạm tính {priceText(order.subtotal)}</p>
+        {Number(order.discount_amount) > 0 && (
+          <p>Giảm giá{order.coupon_code ? ` (${order.coupon_code})` : ""} -{priceText(order.discount_amount)}</p>
+        )}
+        {Number(order.vat_amount) > 0 && <p>VAT 8% {priceText(order.vat_amount)}</p>}
         <p>Phí vận chuyển {priceText(order.shipping_fee)}</p>
         <p><strong>Tổng cộng {priceText(order.total_amount)}</strong></p>
       </section>

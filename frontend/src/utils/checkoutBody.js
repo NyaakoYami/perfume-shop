@@ -1,5 +1,5 @@
 // Dựng body POST /orders từ form; trả { error } nếu dữ liệu chưa hợp lệ.
-const buildCheckoutBody = (form, cartItemIds) => {
+const buildCheckoutBody = (form, cartItemIds, couponCode = "") => {
   const name = form.recipient_name.trim();
   const phone = form.recipient_phone.trim();
   const address = form.shipping_address.trim();
@@ -20,6 +20,7 @@ const buildCheckoutBody = (form, cartItemIds) => {
     payment_method: form.payment_method
   };
   if (note) body.note = note;
+  if (couponCode) body.coupon_code = couponCode;
   return { body };
 };
 

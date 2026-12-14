@@ -14,6 +14,8 @@
     "seed:payment": "node src/seeders/paymentSeeder.js",
     "seed:products": "node src/seeders/catalogImportSeeder.js",
     "seed:reviews": "node src/seeders/reviewSeeder.js",
+    "migrate:vat": "node src/seeders/migrateVat.js",
+    "seed:coupons": "node src/seeders/couponSeeder.js",
     "test": "node --test"
   },
   "license": "ISC",

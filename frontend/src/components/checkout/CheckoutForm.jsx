@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { priceText } from "../../utils/catalogDisplay";
 import { buildCheckoutBody } from "../../utils/checkoutBody";
+import { VAT_PERCENT, orderTotals } from "../../utils/orderTotals";
+import CouponBox from "./CouponBox";
 
-const CheckoutForm = ({ options, items, subtotal, busy, locked, message, onSubmit }) => {
+const CheckoutForm = ({ options, items, subtotal, busy, locked, message, onSubmit, coupons = [] }) => {
   const [form, setForm] = useState({
     recipient_name: "", recipient_phone: "", shipping_address: "", note: "",
     shipping_method_id: options.shipping_methods[0]
@@ -10,6 +12,7 @@ const CheckoutForm = ({ options, items, subtotal, busy, locked, message, onSubmi
     payment_method: options.payment_methods[0]?.code || ""
   });
   const [error, setError] = useState("");
+  const [applied, setApplied] = useState(null);
   const disabled = busy || locked;
 
   const change = (field) => (event) =>
@@ -17,12 +20,14 @@ const CheckoutForm = ({ options, items, subtotal, busy, locked, message, onSubmi
 
   const shipping = options.shipping_methods
     .find((method) => String(method.id) === form.shipping_method_id);
-  const total = Number(subtotal) + Number(shipping?.base_fee || 0);
+  const totals = orderTotals({ subtotal, discount: applied?.discount_amount || "0",
+    shipping: shipping?.base_fee || "0" });
 
   const submit = (event) => {
     event.preventDefault();
     if (disabled) return;
-    const { body, error: invalid } = buildCheckoutBody(form, items.map((item) => item.id));
+    const { body, error: invalid } = buildCheckoutBody(form, items.map((item) => item.id),
+      applied?.code || "");
     if (invalid) {
       setError(invalid);
       return;
@@ -75,11 +80,15 @@ const CheckoutForm = ({ options, items, subtotal, busy, locked, message, onSubmi
           </label>
         ))}
       </fieldset>
+      <CouponBox items={items} available={coupons} applied={applied}
+        onApplied={setApplied} disabled={disabled} />
       <section className="cart-summary" aria-label="Tóm tắt đơn hàng">
         <p>Tạm tính {priceText(subtotal)}</p>
+        {applied && <p>Giảm giá ({applied.code}) -{priceText(applied.discount_amount)}</p>}
+        <p>VAT {VAT_PERCENT}% (trên tiền hàng sau giảm) {priceText(totals.vat)}</p>
         <p>Phí vận chuyển {priceText(shipping?.base_fee || 0)}</p>
-        <p><strong>Tổng cộng {priceText(total)}</strong></p>
-        <p>Giá và tồn kho được máy chủ kiểm tra lại khi đặt hàng.</p>
+        <p><strong>Tổng cộng {priceText(totals.total)}</strong></p>
+        <p>Giá, tồn kho và mã giảm giá được máy chủ kiểm tra lại khi đặt hàng.</p>
       </section>
       {error && <p role="alert">{error}</p>}
       {message && <p role="alert">{message}</p>}

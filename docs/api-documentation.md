@@ -34,7 +34,7 @@ Luồng xử lý (từ Buổi 04): Router → Controller (kiểm tra đầu vào
 | PUT | /cart/:id | Customer | quantity – **số lượng đích**, id = cart_items.id |
 | DELETE | /cart/:id, /cart | Customer | xóa một dòng / cả giỏ |
 | GET | /checkout/options | Customer | vận chuyển + phương thức thanh toán ACTIVE |
-| POST | /orders | Customer | cart_item_ids, recipient_*, shipping_address, shipping_method_id, payment_method (COD/SIMULATED), note → 201 |
+| POST | /orders | Customer | cart_item_ids, recipient_*, shipping_address, shipping_method_id, payment_method (COD/SIMULATED), note, `coupon_code` (tùy chọn, tự viết hoa) → 201; trả thêm discount_amount, vat_amount, coupon_code |
 | GET | /orders/my-orders | Customer | page, limit (≤ 50) – pagination.has_next |
 | GET | /orders/:id | Customer sở hữu | chi tiết, snapshot order_items, lịch sử |
 
@@ -95,3 +95,21 @@ Trước khi chạy, điền biến `demoPassword` (mật khẩu tài khoản m�
   Lý do: với `router.use` trong `productRoutes`, request `GET/POST /api/products/:productId/reviews` của Buổi 07 bị chặn 401/403
   trước khi tới `purchaseActionRoutes`; còn `router.use` ở router gắn tại `/api` biến mọi URL sai thành 401 thay vì 404.
 - Route thử `/api/users/role-check` (Buổi 03) đã được xóa sau kiểm thử theo yêu cầu tài liệu.
+
+
+## Mã giảm giá, VAT và quản lý đơn (mở rộng)
+
+Công thức: `Giảm giá = tiền hàng × % (tối đa max_discount)` → `VAT 8% = (tiền hàng − giảm giá) × 8%` (chỉ tính trên tiền hàng, không tính phí ship) → `Tổng = tiền hàng − giảm giá + VAT + phí ship`. Làm tròn xuống theo đồng.
+
+| Method | Đường dẫn | Quyền | Ghi chú |
+|---|---|---|---|
+| GET | /checkout/coupons | Customer | Mã đang chạy; mỗi mã có `used_by_user`, `can_use` (false nếu khách đã hết lượt) |
+| POST | /checkout/coupon-preview | Customer | `{code, cart_item_ids}` → discount_amount, vat_amount, total. Không ghi dữ liệu |
+| GET | /management/overview | Manager/Admin | Số liệu "việc cần xử lý": đơn chờ xác nhận/chờ thanh toán/đang chuẩn bị/đang giao, COD cần thu, sản phẩm sắp hết, đánh giá, mã đang chạy |
+| GET | /management/coupons | Manager/Admin | page, limit – kèm `used_count`, `in_window` |
+| POST | /management/coupons | Manager/Admin | code (A-Z, 0-9, `_`, `-`, 3–50 ký tự, tự viết hoa), description, discount_type (PERCENT/FIXED), discount_value, max_discount, min_order_amount, usage_limit (null = không giới hạn), usage_per_user (null = không giới hạn), start_date, end_date, status → 201; trùng mã → 409 |
+| PUT | /management/coupons/:id | Manager/Admin | Sửa mọi trường trừ `code` |
+| PUT | /management/orders/:id/items | Manager/Admin | `{items:[{product_id, quantity}], coupon_code?}` – bỏ trống `coupon_code` = giữ, `null` = gỡ mã, chuỗi = áp mã. Chỉ sửa được đơn PENDING_PAYMENT/PENDING_CONFIRMATION/CONFIRMED và chưa thanh toán (UNPAID/FAILED). Dòng cũ giữ giá chốt, dòng mới lấy giá hiện tại; kho điều chỉnh trong cùng transaction; ghi lịch sử đơn |
+| GET | /management/reviews | Manager/Admin | Mỗi đánh giá kèm `order_id`, `order_code`, `order_status`, `customer_name`, `product_name` để mở đúng đơn đã mua |
+
+Kiểm tra lượt dùng (409 kèm thông báo tiếng Việt): mã không tồn tại, tạm ngưng, ngoài thời gian, hết tổng lượt, **khách đã dùng hết lượt của mã** ("Bạn đã sử dụng mã NOEL50 rồi, mỗi khách chỉ dùng được 1 lần"), chưa đạt đơn tối thiểu. Hủy đơn sẽ trả lại lượt dùng.

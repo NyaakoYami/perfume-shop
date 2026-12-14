@@ -79,9 +79,16 @@ const moderate = async (db, id, status, reason) => {
 };
 
 const management = async (db, page, limit) => {
-  const [rows] = await db.execute(`SELECT id, user_id, product_id, order_item_id,
-    rating, title, content, status, moderation_reason, created_at
-    FROM reviews ORDER BY id DESC LIMIT ? OFFSET ?`,
+  const [rows] = await db.execute(`SELECT r.id, r.user_id, r.product_id,
+    r.order_item_id, r.rating, r.title, r.content, r.status,
+    r.moderation_reason, r.created_at, u.full_name AS customer_name,
+    u.email AS customer_email, p.name AS product_name, oi.order_id,
+    o.order_code, o.order_status
+    FROM reviews r JOIN users u ON u.id = r.user_id
+    JOIN products p ON p.id = r.product_id
+    JOIN order_items oi ON oi.id = r.order_item_id
+    JOIN orders o ON o.id = oi.order_id
+    ORDER BY r.id DESC LIMIT ? OFFSET ?`,
   [String(limit + 1), String((page - 1) * limit)]);
   return { items: rows.slice(0, limit),
     pagination: { page, limit, has_next: rows.length > limit } };

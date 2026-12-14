@@ -3,13 +3,14 @@ const pool = require("../config/database");
 const insert = async (db, userId, body, totals, paymentId, code, status) => {
   const [result] = await db.execute(`INSERT INTO orders
     (order_code, user_id, recipient_name, recipient_phone, shipping_address,
-    shipping_method_id, subtotal, shipping_fee, discount_amount, total_amount,
-    payment_method_id, payment_status, order_status, note)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'UNPAID',
+    shipping_method_id, coupon_id, subtotal, shipping_fee, discount_amount,
+    vat_amount, total_amount, payment_method_id, payment_status, order_status, note)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'UNPAID',
     ?, ?)`,
   [code, userId, body.recipient_name, body.recipient_phone,
-    body.shipping_address, body.shipping_method_id, totals.subtotal,
-    totals.shipping_fee, totals.total_amount, paymentId, status, body.note]);
+    body.shipping_address, body.shipping_method_id, totals.coupon_id || null,
+    totals.subtotal, totals.shipping_fee, totals.discount_amount,
+    totals.vat_amount, totals.total_amount, paymentId, status, body.note]);
   return result.insertId;
 };
 
@@ -44,10 +45,11 @@ const list = async (userId, page, limit) => {
 const detail = async (db, userId, id) => {
   const [rows] = await db.execute(`SELECT id, order_code, recipient_name,
     recipient_phone, shipping_address, shipping_method_id, payment_method_id,
-    subtotal, shipping_fee, discount_amount, total_amount,
+    subtotal, shipping_fee, discount_amount, vat_amount, total_amount,
     order_status, payment_status, note, created_at,
     (SELECT code FROM payment_methods WHERE id = orders.payment_method_id)
-      AS payment_method
+      AS payment_method,
+    (SELECT code FROM coupons WHERE id = orders.coupon_id) AS coupon_code
     FROM orders WHERE id = ? AND user_id = ?`, [id, userId]);
   if (!rows[0]) return null;
 

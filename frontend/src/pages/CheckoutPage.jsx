@@ -6,18 +6,21 @@ import useAccountRequest from "../hooks/useAccountRequest";
 import useAccountAction from "../hooks/useAccountAction";
 import { getCart } from "../services/cartService";
 import { getCheckoutOptions, createOrder } from "../services/orderService";
+import { getAvailableCoupons } from "../services/couponService";
 import { priceText } from "../utils/catalogDisplay";
 
 const CheckoutPage = () => {
   const navigate = useNavigate();
   const cart = useAccountRequest(getCart);
   const options = useAccountRequest(getCheckoutOptions);
+  const coupons = useAccountRequest(getAvailableCoupons);
   const action = useAccountAction();
 
   const reload = () => {
     action.unlock();
     cart.retry();
     options.retry();
+    coupons.retry();
   };
 
   const submit = async (body) => {
@@ -56,7 +59,7 @@ const CheckoutPage = () => {
           <CheckoutForm options={options.data} items={items}
             subtotal={cart.data.subtotal} busy={action.busy}
             locked={action.locked} message={action.message}
-            onSubmit={submit} />
+            coupons={coupons.data || []} onSubmit={submit} />
           {action.locked && (
             <button type="button" onClick={reload}>Tải lại giỏ và tùy chọn</button>
           )}

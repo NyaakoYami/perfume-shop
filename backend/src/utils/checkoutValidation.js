@@ -1,4 +1,5 @@
 const { fail, parseId } = require("./catalogHelpers");
+const { code: couponCode } = require("./couponValidation");
 
 const object = (body, fields, required = fields) => {
   if (!body || typeof body !== "object" || Array.isArray(body) ||
@@ -34,8 +35,8 @@ const cartBody = (body, adding = false) => {
 
 const orderBody = (body) => {
   const fields = ["cart_item_ids", "recipient_name", "recipient_phone",
-    "shipping_address", "shipping_method_id", "payment_method", "note"];
-  object(body, fields, fields.filter((key) => key !== "note"));
+    "shipping_address", "shipping_method_id", "payment_method", "note", "coupon_code"];
+  object(body, fields, fields.filter((key) => !["note", "coupon_code"].includes(key)));
 
   const ids = body.cart_item_ids;
   if (!Array.isArray(ids) || ids.length < 1 || ids.length > 100) {
@@ -57,7 +58,9 @@ const orderBody = (body) => {
     shipping_method_id: idNumber(body.shipping_method_id),
     payment_method: body.payment_method,
     note: body.note === undefined || body.note === null ? null
-      : text(body.note, 1000, "note")
+      : text(body.note, 1000, "note"),
+    coupon_code: body.coupon_code === undefined || body.coupon_code === null
+      ? null : couponCode(body.coupon_code)
   };
 };
 
