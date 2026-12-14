@@ -2,6 +2,7 @@ const model = require("../models/orderWorkflowModel");
 const withTransaction = require("../utils/withTransaction");
 const { fail } = require("../utils/catalogHelpers");
 const couponModel = require("../models/couponModel");
+const paymentModel = require("../models/paymentModel");
 
 const nextStatus = {
   PENDING_CONFIRMATION: "CONFIRMED", CONFIRMED: "PROCESSING",
@@ -36,24 +37,37 @@ const cancel = (id, actor, reason) => withTransaction(async (db) => {
   if (!order || (actor.role === "CUSTOMER" && order.user_id !== actor.id)) {
     fail(404, "Không tìm thấy đơn hàng");
   }
-  if (order.order_status === "CANCELLED") {
-    return { id, order_status: "CANCELLED" };
+  if (["CANCELLED", "REFUNDED"].includes(order.order_status)) {
+    return { id, order_status: order.order_status };
   }
 
+  const staff = ["MANAGER", "ADMIN"].includes(actor.role);
+  const delivered = ["DELIVERED", "COMPLETED"].includes(order.order_status);
   const allowed = ["PENDING_PAYMENT", "PENDING_CONFIRMATION", "CONFIRMED"];
-  if (!allowed.includes(order.order_status) ||
-    !["UNPAID", "FAILED"].includes(order.payment_status)) {
+  const refund = staff && delivered;
+  if (!refund && (!allowed.includes(order.order_status) ||
+    !["UNPAID", "FAILED"].includes(order.payment_status))) {
     fail(409, "Chỉ hủy đơn chưa xử lý và chưa thanh toán thành công");
   }
 
+  // Đơn đã giao: đã thu tiền thì hoàn tiền (REFUNDED), chưa thu COD thì chỉ hủy đơn.
+  const paid = order.payment_status === "PAID";
+  const finalStatus = refund && paid ? "REFUNDED" : "CANCELLED";
+
   await model.cancelAttempts(db, id);
+  if (refund && paid) {
+    await paymentModel.refundAll(db, id);
+    await paymentModel.orderPayment(db, id, "REFUNDED");
+  }
   await couponModel.clearUsage(db, id);
   for (const item of await model.items(db, id)) {
     await model.restore(db, item.product_id, item.quantity);
   }
-  await model.change(db, id, "CANCELLED", reason);
-  await model.history(db, order, "CANCELLED", actor.id, reason);
-  return { id, order_status: "CANCELLED" };
+  await model.change(db, id, finalStatus, reason);
+  await model.history(db, order, finalStatus, actor.id,
+    refund ? `Hoàn đơn đã giao${paid ? ", hoàn tiền" : ""}: ${reason}`.slice(0, 1000) : reason);
+  return { id, order_status: finalStatus,
+    payment_status: refund && paid ? "REFUNDED" : order.payment_status };
 });
 
 module.exports = { list, detail, change, cancel };

@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import useAccountAction from "../../hooks/useAccountAction";
 import { cancelManagementOrder, changeOrderStatus, collectCod } from "../../services/managerOrderService";
 import { canCancel, orderLabel } from "../../utils/orderDisplay";
-import { canCollectCod, nextOrderStatus, nextStepBlocker } from "../../utils/managementDisplay";
+import { canCollectCod, canRefundDelivered, nextOrderStatus, nextStepBlocker } from "../../utils/managementDisplay";
 
 const ManagerOrderActions = ({ order, onDone }) => {
   const action = useAccountAction();
@@ -24,6 +24,19 @@ const ManagerOrderActions = ({ order, onDone }) => {
     event.preventDefault();
     const text = reason.trim();
     if (!text || [...text].length > 1000) return setError("Nhập lý do hủy (tối đa 1000 ký tự).");
+    setError("");
+    return run((token) => cancelManagementOrder(order.id, text, token));
+  };
+
+  const refund = (event) => {
+    event.preventDefault();
+    const text = reason.trim();
+    if (!text || [...text].length > 1000) return setError("Nhập lý do hoàn đơn (tối đa 1000 ký tự).");
+    const paid = order.payment_status === "PAID";
+    const ok = window.confirm(paid
+      ? "Hoàn đơn đã giao: hoàn tiền cho khách và cộng lại tồn kho. Không thể hoàn tác. Tiếp tục?"
+      : "Hủy đơn đã giao (chưa thu tiền) và cộng lại tồn kho. Không thể hoàn tác. Tiếp tục?");
+    if (!ok) return undefined;
     setError("");
     return run((token) => cancelManagementOrder(order.id, text, token));
   };
@@ -59,7 +72,19 @@ const ManagerOrderActions = ({ order, onDone }) => {
           </fieldset>
         </form>
       )}
-      {!next && !canCancel(order) && !canCollectCod(order) && <p>Đơn đã kết thúc, không còn thao tác.</p>}
+      {canRefundDelivered(order) && (
+        <form className="order-cancel" onSubmit={refund}>
+          <fieldset disabled={disabled}>
+            <label>Lý do hoàn đơn đã giao (khách sẽ thấy)
+              <textarea value={reason} rows={2} maxLength={1000}
+                onChange={(event) => setReason(event.target.value)} />
+            </label>
+            <button type="submit">{action.busy ? "Đang xử lý…"
+              : order.payment_status === "PAID" ? "Hoàn đơn, hoàn tiền và hoàn kho" : "Hủy đơn đã giao và hoàn kho"}</button>
+          </fieldset>
+        </form>
+      )}
+      {!next && !canCancel(order) && !canCollectCod(order) && !canRefundDelivered(order) && <p>Đơn đã kết thúc, không còn thao tác.</p>}
       {error && <p role="alert">{error}</p>}
       {action.message && <p role="alert">{action.message}</p>}
       {action.locked && <button type="button" onClick={() => { action.unlock(); onDone(); }}>Tải lại đơn hàng</button>}
