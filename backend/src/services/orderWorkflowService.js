@@ -17,18 +17,23 @@ const detail = (id) => withTransaction(async (db) => {
   return order;
 });
 
-const change = (id, status, actorId) => withTransaction(async (db) => {
+const change = (id, status, actor) => withTransaction(async (db) => {
   const order = await model.lock(db, id);
   if (!order) fail(404, "Không tìm thấy đơn hàng");
   if (order.order_status === status) return { id, order_status: status };
   if (nextStatus[order.order_status] !== status) {
     fail(409, "Không được bỏ bước hoặc lùi trạng thái đơn");
   }
+  if (order.payment_method === "COD" && order.order_status === "PENDING_CONFIRMATION" &&
+    actor.role !== "ADMIN") {
+    fail(403, "Đơn thanh toán khi nhận hàng cần Admin xác nhận");
+  }
   if ((order.payment_method !== "COD" || status === "COMPLETED") &&
     order.payment_status !== "PAID") fail(409, "Đơn chưa thanh toán");
 
   await model.change(db, id, status);
-  await model.history(db, order, status, actorId, "Manager cập nhật đơn");
+  await model.history(db, order, status, actor.id,
+    actor.role === "ADMIN" ? "Admin cập nhật đơn" : "Manager cập nhật đơn");
   return { id, order_status: status };
 });
 

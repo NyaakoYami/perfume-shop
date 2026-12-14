@@ -3,10 +3,10 @@ const orders = require("../models/orderWorkflowModel");
 const payments = require("../models/paymentModel");
 const withTransaction = require("../utils/withTransaction");
 const { fail } = require("../utils/catalogHelpers");
+const mockPayment = require("../utils/mockPayment");
 
 const mockEnabled = () => {
-  if (process.env.NODE_ENV === "production" ||
-    process.env.ENABLE_MOCK_PAYMENT !== "true") {
+  if (!mockPayment.enabled()) {
     fail(403, "Thanh toán mô phỏng đang tắt");
   }
 };
@@ -64,9 +64,9 @@ const simulate = (id, code, status, actorId) => withTransaction(async (db) => {
   await payments.result(db, attempt.id, status);
   await payments.orderPayment(db, id, status === "SUCCESS" ? "PAID" : "FAILED");
   if (status === "SUCCESS") {
-    await orders.change(db, id, "PENDING_CONFIRMATION");
-    await orders.history(db, order, "PENDING_CONFIRMATION", actorId,
-      "Thanh toán mô phỏng thành công");
+    await orders.change(db, id, "PROCESSING");
+    await orders.history(db, order, "PROCESSING", actorId,
+      "Thanh toán mô phỏng thành công, tự động xác nhận");
   }
   return { id: attempt.id, status };
 });

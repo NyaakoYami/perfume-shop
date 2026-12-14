@@ -61,7 +61,9 @@ test("slug tiếng Việt", () => {
 test("quy tắc chuyển bước khớp backend", () => {
   const order = (patch) => ({ order_status: "PENDING_CONFIRMATION", payment_method: "COD",
     payment_status: "UNPAID", ...patch });
-  assert.equal(nextStepBlocker(order()), "");
+  assert.equal(nextStepBlocker(order(), "ADMIN"), "");
+  assert.match(nextStepBlocker(order(), "MANAGER"), /cần Admin xác nhận/);
+  assert.equal(nextStepBlocker(order({ order_status: "CONFIRMED" }), "MANAGER"), "");
   assert.match(nextStepBlocker(order({ order_status: "DELIVERED" })), /thu tiền COD/);
   assert.equal(nextStepBlocker(order({ order_status: "DELIVERED", payment_status: "PAID" })), "");
   assert.match(nextStepBlocker(order({ payment_method: "SIMULATED" })), /chưa được thanh toán/);

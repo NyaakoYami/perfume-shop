@@ -169,6 +169,10 @@ Môi trường: **MariaDB 10.11** (không phải MySQL 8) với schema và seede
 | Customer hủy đơn đã giao / gọi API quản lý | 409 / 403 |
 | Đơn đang xử lý (`PROCESSING`) vẫn không hủy được bằng nút hoàn | 409 |
 
+| Mã đơn mới 20 ký tự (`YP` + 6 ngẫu nhiên + HHmm + ddMMyyyy) | Đạt (test đơn vị + đơn thật `YPN6CDWW211414122026`) |
+| Đơn online mô phỏng: tạo xong là `PAID` + `PROCESSING`, trang đơn hiện "Đặt hàng thành công" | Đạt |
+| Đơn COD: Manager xác nhận → 403, Admin xác nhận → 200, các bước sau Manager làm được | Đạt |
+
 Hạn chế: kiểm thử trên MariaDB 10.11, chưa chạy trên MySQL 8; thời gian hiệu lực mã tính theo giờ máy chủ Node (không dùng `NOW()` của CSDL) nên không lệch múi giờ.
 
 Chưa kiểm tra: rollback bằng `THU_ROLLBACK`, token hết hạn.

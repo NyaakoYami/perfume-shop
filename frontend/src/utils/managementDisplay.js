@@ -19,9 +19,13 @@ const nextOrderStatus = {
 };
 
 // Lý do chưa được chuyển bước tiếp theo, hoặc "" nếu được phép.
-const nextStepBlocker = (order) => {
+const nextStepBlocker = (order, role) => {
   const next = nextOrderStatus[order.order_status];
   if (!next) return "Đơn không còn bước tiếp theo.";
+  if (order.payment_method === "COD" && order.order_status === "PENDING_CONFIRMATION" &&
+    role !== "ADMIN") {
+    return "Đơn thanh toán khi nhận hàng cần Admin xác nhận.";
+  }
   if ((order.payment_method !== "COD" || next === "COMPLETED") &&
     order.payment_status !== "PAID") {
     return order.payment_method === "COD"

@@ -3,16 +3,18 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import useAccountAction from "../../hooks/useAccountAction";
+import { useAuth } from "../../contexts/AuthContext";
 import { cancelManagementOrder, changeOrderStatus, collectCod } from "../../services/managerOrderService";
 import { canCancel, orderLabel } from "../../utils/orderDisplay";
 import { canCollectCod, canRefundDelivered, nextOrderStatus, nextStepBlocker } from "../../utils/managementDisplay";
 
 const ManagerOrderActions = ({ order, onDone }) => {
   const action = useAccountAction();
+  const { user } = useAuth();
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
   const next = nextOrderStatus[order.order_status];
-  const blocker = nextStepBlocker(order);
+  const blocker = nextStepBlocker(order, user?.role);
   const disabled = action.busy || action.locked;
 
   const run = async (operation) => {
