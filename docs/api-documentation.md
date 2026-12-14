@@ -50,6 +50,7 @@ Luồng xử lý (từ Buổi 04): Router → Controller (kiểm tra đầu vào
 | GET | /products/:productId/reviews | Công khai – items, summary, pagination |
 | POST | /products/:productId/reviews | Customer – order_item_id của đơn COMPLETED |
 | PUT/DELETE | /reviews/:id | Customer sở hữu |
+| GET | /admin/stats | Admin | totals (doanh thu, số đơn, đơn hôm nay, chờ xác nhận, khách), by_status, by_month (6 tháng), top_products (5) |
 | GET | /management/reviews | Manager/Admin |
 | PATCH | /management/reviews/:id/status | Manager/Admin – VISIBLE/HIDDEN (+reason) |
 
