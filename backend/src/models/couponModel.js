@@ -1,7 +1,7 @@
 const pool = require("../config/database");
 
 const COLUMNS = `c.id, c.code, c.description, c.discount_type, c.discount_value,
-  c.max_discount, c.min_order_amount, c.usage_limit, c.usage_per_user,
+  c.max_discount, c.min_order_amount, c.usage_limit, c.initial_usage_limit, c.usage_per_user,
   c.start_date, c.end_date, c.status`;
 
 // Thời gian hiệu lực so với giờ của ứng dụng (cùng múi giờ với cách ứng dụng ghi/đọc DATETIME).
@@ -16,7 +16,10 @@ const list = async (page, limit) => {
     ${WINDOW} AS in_window
     FROM coupons c ORDER BY c.id DESC LIMIT ? OFFSET ?`,
   [now, now, String(limit + 1), String((page - 1) * limit)]);
-  return { items: rows.slice(0, limit),
+  const items = rows.slice(0, limit).map((row) => ({ ...row,
+    remaining: row.usage_limit === null ? null
+      : Math.max(row.usage_limit - Number(row.used_count), 0) }));
+  return { items,
     pagination: { page, limit, has_next: rows.length > limit } };
 };
 
@@ -59,10 +62,10 @@ const used = async (db, couponId, userId, excludeOrderId = 0) => {
 const insert = async (db, body) => {
   const [result] = await db.execute(`INSERT INTO coupons (code, description,
     discount_type, discount_value, max_discount, min_order_amount, usage_limit,
-    usage_per_user, start_date, end_date, status)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    initial_usage_limit, usage_per_user, start_date, end_date, status)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   [body.code, body.description, body.discount_type, body.discount_value,
-    body.max_discount, body.min_order_amount, body.usage_limit,
+    body.max_discount, body.min_order_amount, body.usage_limit, body.usage_limit,
     body.usage_per_user, body.start_date, body.end_date, body.status]);
   return result.insertId;
 };
@@ -70,9 +73,9 @@ const insert = async (db, body) => {
 const update = async (db, id, body) => {
   await db.execute(`UPDATE coupons SET description = ?, discount_type = ?,
     discount_value = ?, max_discount = ?, min_order_amount = ?, usage_limit = ?,
-    usage_per_user = ?, start_date = ?, end_date = ?, status = ? WHERE id = ?`,
+    initial_usage_limit = ?, usage_per_user = ?, start_date = ?, end_date = ?, status = ? WHERE id = ?`,
   [body.description, body.discount_type, body.discount_value, body.max_discount,
-    body.min_order_amount, body.usage_limit, body.usage_per_user,
+    body.min_order_amount, body.usage_limit, body.usage_limit, body.usage_per_user,
     body.start_date, body.end_date, body.status, id]);
 };
 
@@ -89,5 +92,11 @@ const clearUsage = async (db, orderId) => {
   await db.execute("DELETE FROM coupon_usages WHERE order_id = ?", [orderId]);
 };
 
-module.exports = { list, available, lockByCode, lockById, used, insert, update,
+// Chỉnh nhanh: số lượt còn lại (đổi usage_limit) và/hoặc trạng thái.
+const adjust = async (db, id, { usage_limit: limit, status }) => {
+  await db.execute(`UPDATE coupons SET usage_limit = COALESCE(?, usage_limit),
+    status = COALESCE(?, status) WHERE id = ?`, [limit ?? null, status ?? null, id]);
+};
+
+module.exports = { adjust, list, available, lockByCode, lockById, used, insert, update,
   setUsage, clearUsage };

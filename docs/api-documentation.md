@@ -120,3 +120,11 @@ Kiểm tra lượt dùng (409 kèm thông báo tiếng Việt): mã không tồn
 - Đơn đã thu tiền (`payment_status = PAID`): `order_status = REFUNDED`, `payment_status = REFUNDED`, các lần thanh toán `SUCCESS` chuyển `REFUNDED`.
 - Đơn COD đã giao nhưng chưa thu tiền: `order_status = CANCELLED`, không có khoản hoàn.
 - Cả hai trường hợp: cộng lại tồn kho từng sản phẩm, trả lại lượt dùng mã giảm giá, ghi lịch sử đơn. Gọi lại lần hai trả kết quả cũ, không hoàn kho thêm. Đơn hoàn không tính vào doanh thu.
+
+### Quản lý số lượng còn lại và trạng thái mã giảm giá
+
+| Method | Đường dẫn | Quyền | Ghi chú |
+|---|---|---|---|
+| PATCH | /management/coupons/:id | Manager/Admin | `{ remaining?, status? }` (ít nhất một trường). `remaining` là số lượt còn lại (số nguyên ≥ 0), lưu thành `usage_limit = đã dùng + remaining`; không được vượt **tổng ban đầu − đã dùng** (vượt → 409 kèm mức tối đa). Mã không giới hạn lượt → 409. `status` = ACTIVE/INACTIVE |
+
+`GET /management/coupons` trả thêm `initial_usage_limit` (tổng lượt lúc nhập) và `remaining` (null nếu không giới hạn). `PUT /management/coupons/:id` đặt lại tổng ban đầu và không cho nhỏ hơn số lượt đã dùng (409). CSDL cũ chạy `npm run migrate:coupon-stock` một lần.

@@ -295,6 +295,7 @@ CREATE TABLE IF NOT EXISTS coupons (
   max_discount DECIMAL(15,2) NULL,
   min_order_amount DECIMAL(15,2) NOT NULL DEFAULT 0,
   usage_limit INT NULL,
+  initial_usage_limit INT NULL,
   usage_per_user INT NOT NULL DEFAULT 1,
   start_date DATETIME NOT NULL,
   end_date DATETIME NOT NULL,

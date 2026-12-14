@@ -117,3 +117,8 @@
 .edit-qty input { width: 4rem; text-align: center; }
 .review-source { color: var(--color-muted); font-size: var(--text-sm); }
 .coupon-row input, .coupon-form input[name="code"] { text-transform: uppercase; }
+
+/* Chỉnh nhanh số lượng còn lại của mã giảm giá */
+.coupon-stock { display: grid; grid-template-columns: 5rem auto; gap: var(--space-2xs); align-items: center; }
+.coupon-stock input { min-width: 0; }
+.coupon-stock small { grid-column: 1 / -1; color: var(--color-muted); }

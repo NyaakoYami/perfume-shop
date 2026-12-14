@@ -15,6 +15,7 @@
     "seed:products": "node src/seeders/catalogImportSeeder.js",
     "seed:reviews": "node src/seeders/reviewSeeder.js",
     "migrate:vat": "node src/seeders/migrateVat.js",
+    "migrate:coupon-stock": "node src/seeders/migrateCouponStock.js",
     "seed:coupons": "node src/seeders/couponSeeder.js",
     "test": "node --test"
   },

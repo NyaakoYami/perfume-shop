@@ -24,7 +24,7 @@ npm run seed:products -- --hide-demo; npm run seed:reviews
 npm run seed:coupons
 ```
 
-`npm run seed:coupons` nạp 3 mã NOEL10/NOEL20/NOEL50 (giảm 10/20/50% tiền hàng trước VAT 8%, mỗi khách dùng 1 lần, hiệu lực 01/12/2026 – 31/01/2027). **Với CSDL đã tạo từ trước**, chạy thêm `npm run migrate:vat` (thêm cột `orders.vat_amount`) trước `npm run seed:coupons`.
+`npm run seed:coupons` nạp 3 mã NOEL10/NOEL20/NOEL50 (giảm 10/20/50% tiền hàng trước VAT 8%, mỗi khách dùng 1 lần, hiệu lực 01/12/2026 – 31/01/2027). **Với CSDL đã tạo từ trước**, chạy thêm `npm run migrate:vat` (thêm cột `orders.vat_amount`) và `npm run migrate:coupon-stock` (thêm cột `coupons.initial_usage_limit`) trước `npm run seed:coupons`.
 
 5. Chạy cả hai phía từ thư mục gốc: `npm run dev`.
 

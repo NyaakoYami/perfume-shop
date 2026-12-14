@@ -31,5 +31,10 @@ const updateCoupon = async (id, body, token) => {
   return response.data.data;
 };
 
-export { getAvailableCoupons, previewCoupon, getManagementCoupons, createCoupon,
+const adjustCoupon = async (id, body, token) => {
+  const response = await api.patch(`/management/coupons/${id}`, body, config(token));
+  return response.data.data;
+};
+
+export { adjustCoupon, getAvailableCoupons, previewCoupon, getManagementCoupons, createCoupon,
   updateCoupon };
