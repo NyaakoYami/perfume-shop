@@ -29,7 +29,7 @@ const OrderDetails = ({ id }) => {
         <section className="order-success" role="status">
           <h2>Đặt hàng thành công</h2>
           <p>{order.payment_method === "COD"
-            ? "Đơn thanh toán khi nhận hàng đang chờ Admin xác nhận. Bạn sẽ thấy trạng thái cập nhật tại trang này."
+            ? "Đơn thanh toán khi nhận hàng đang chờ cửa hàng xác nhận. Bạn sẽ thấy trạng thái cập nhật tại trang này."
             : "Thanh toán online đã thành công, đơn đã được xác nhận và đang được chuẩn bị."}</p>
         </section>
       )}

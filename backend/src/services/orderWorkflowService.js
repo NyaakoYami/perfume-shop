@@ -24,10 +24,6 @@ const change = (id, status, actor) => withTransaction(async (db) => {
   if (nextStatus[order.order_status] !== status) {
     fail(409, "Không được bỏ bước hoặc lùi trạng thái đơn");
   }
-  if (order.payment_method === "COD" && order.order_status === "PENDING_CONFIRMATION" &&
-    actor.role !== "ADMIN") {
-    fail(403, "Đơn thanh toán khi nhận hàng cần Admin xác nhận");
-  }
   if ((order.payment_method !== "COD" || status === "COMPLETED") &&
     order.payment_status !== "PAID") fail(409, "Đơn chưa thanh toán");
 
