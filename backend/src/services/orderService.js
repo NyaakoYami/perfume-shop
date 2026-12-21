@@ -1,4 +1,3 @@
-const { randomUUID } = require("crypto");
 const withTransaction = require("../utils/withTransaction");
 const cart = require("../models/commerceModel");
 const orders = require("../models/orderModel");
@@ -8,6 +7,10 @@ const { fail } = require("../utils/catalogHelpers");
 const { cents, money, vat } = require("../utils/orderMoney");
 const coupons = require("./couponService");
 const couponModel = require("../models/couponModel");
+const workflow = require("../models/orderWorkflowModel");
+const payments = require("../models/paymentModel");
+const { orderCode } = require("../utils/orderCode");
+const mockPayment = require("../utils/mockPayment");
 
 const create = (userId, body) => withTransaction(async (db) => {
   const cartId = await cart.lockCart(db, userId);
@@ -44,7 +47,7 @@ const create = (userId, body) => withTransaction(async (db) => {
     vat_amount: money(vat(subtotal - discount)),
     total_amount: money(subtotal - discount + vat(subtotal - discount) +
       cents(shipping.base_fee)) };
-  const code = `ORD-${randomUUID()}`;
+  const code = orderCode();
   const status = body.payment_method === "COD"
     ? "PENDING_CONFIRMATION" : "PENDING_PAYMENT";
   const id = await orders.insert(db, userId, body, totals, payment.id, code, status);
@@ -56,10 +59,24 @@ const create = (userId, body) => withTransaction(async (db) => {
   await cart.removeItems(db, cartId, body.cart_item_ids);
   await cart.touch(db, cartId);
 
+  // Thanh toán online mô phỏng: coi như đã thanh toán, tự xác nhận và chuyển sang chuẩn bị hàng.
+  let finalStatus = status;
+  let paymentStatus = "UNPAID";
+  if (body.payment_method === "SIMULATED" && mockPayment.enabled()) {
+    await payments.insert(db, { id, payment_method_id: payment.id,
+      total_amount: totals.total_amount }, `SIM-${code}`, "SUCCESS");
+    await payments.orderPayment(db, id, "PAID");
+    await workflow.change(db, id, "PROCESSING");
+    await workflow.history(db, { id, order_status: status }, "PROCESSING", userId,
+      "Thanh toán online mô phỏng thành công, tự động xác nhận");
+    finalStatus = "PROCESSING";
+    paymentStatus = "PAID";
+  }
+
   return { id, order_code: code, subtotal: totals.subtotal,
     shipping_fee: totals.shipping_fee, discount_amount: totals.discount_amount,
     vat_amount: totals.vat_amount, total_amount: totals.total_amount, coupon_code: coupon ? coupon.code : null,
-    order_status: status, payment_status: "UNPAID" };
+    order_status: finalStatus, payment_status: paymentStatus };
 });
 
 const list = (userId, page, limit) => orders.list(userId, page, limit);

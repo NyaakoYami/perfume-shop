@@ -128,3 +128,9 @@ Kiểm tra lượt dùng (409 kèm thông báo tiếng Việt): mã không tồn
 | PATCH | /management/coupons/:id | Manager/Admin | `{ remaining?, status? }` (ít nhất một trường). `remaining` là số lượt còn lại (số nguyên ≥ 0), lưu thành `usage_limit = đã dùng + remaining`; không được vượt **tổng ban đầu − đã dùng** (vượt → 409 kèm mức tối đa). Mã không giới hạn lượt → 409. `status` = ACTIVE/INACTIVE |
 
 `GET /management/coupons` trả thêm `initial_usage_limit` (tổng lượt lúc nhập) và `remaining` (null nếu không giới hạn). `PUT /management/coupons/:id` đặt lại tổng ban đầu và không cho nhỏ hơn số lượt đã dùng (409). CSDL cũ chạy `npm run migrate:coupon-stock` một lần.
+
+### Quy trình xác nhận đơn và mã đơn
+
+- **Mã đơn** dài 20 ký tự: `YP` + 6 ký tự ngẫu nhiên + `HHmm` + `ddMMyyyy` (giờ phút rồi ngày tháng năm của đơn, không có `/` và `:`), ví dụ `YPN6CDWW211414122026`. Đơn cũ giữ mã cũ.
+- **Thanh toán khi nhận hàng (COD):** đơn tạo ở `PENDING_CONFIRMATION`, chờ **Manager hoặc Admin** xác nhận bằng `PATCH /management/orders/:id/status` với `CONFIRMED`; các bước sau hai vai trò đều làm được. Lịch sử ghi "Admin cập nhật đơn" hoặc "Manager cập nhật đơn".
+- **Thanh toán online mô phỏng** (khi `ENABLE_MOCK_PAYMENT=true`): `POST /orders` tạo đơn đã thanh toán (`payment_status = PAID`, giao dịch `SUCCESS`) và chuyển luôn sang `PROCESSING` (Đang chuẩn bị), lịch sử ghi "tự động xác nhận". Giao diện khách hiện "Đặt hàng thành công". Cổng mô phỏng của Manager (đơn `PENDING_PAYMENT` cũ) khi cho kết quả thành công cũng chuyển thẳng sang `PROCESSING`.

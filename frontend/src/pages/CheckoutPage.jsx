@@ -25,7 +25,8 @@ const CheckoutPage = () => {
 
   const submit = async (body) => {
     const outcome = await action.run((token) => createOrder(body, token));
-    if (outcome?.ok) navigate(`/orders/${outcome.result.id}`, { replace: true });
+    if (outcome?.ok) navigate(`/orders/${outcome.result.id}`,
+      { replace: true, state: { placed: true } });
   };
 
   const loading = cart.loading || options.loading;
