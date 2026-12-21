@@ -17,7 +17,7 @@ const change = async (req, res) => {
   v.object(req.body, ["order_status"]);
   const status = v.choice(req.body.order_status,
     ["CONFIRMED", "PROCESSING", "SHIPPING", "DELIVERED", "COMPLETED"]);
-  const data = await service.change(parseId(req.params.id), status, req.user.id);
+  const data = await service.change(parseId(req.params.id), status, req.user);
   res.json({ success: true, data });
 };
 

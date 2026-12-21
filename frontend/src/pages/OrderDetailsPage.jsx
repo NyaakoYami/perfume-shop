@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import PageHeader from "../components/common/PageHeader";
 import EmptyState from "../components/common/EmptyState";
 import { RequestError } from "../components/products/CatalogUI";
@@ -12,6 +12,7 @@ import { orderLabel, paymentLabel, dateText, canCancel } from "../utils/orderDis
 
 const OrderDetails = ({ id }) => {
   const { data: order, error, loading, retry } = useAccountRequest(getOrder, id);
+  const { state } = useLocation();
   const status = error?.response?.status;
 
   if (loading) return <p role="status">Đang tải đơn hàng…</p>;
@@ -24,6 +25,14 @@ const OrderDetails = ({ id }) => {
 
   return (
     <>
+      {state?.placed && (
+        <section className="order-success" role="status">
+          <h2>Đặt hàng thành công</h2>
+          <p>{order.payment_method === "COD"
+            ? "Đơn thanh toán khi nhận hàng đang chờ cửa hàng xác nhận. Bạn sẽ thấy trạng thái cập nhật tại trang này."
+            : "Thanh toán online đã thành công, đơn đã được xác nhận và đang được chuẩn bị."}</p>
+        </section>
+      )}
       <PageHeader title={`Đơn ${order.order_code}`} />
       <Link to="/orders">Danh sách đơn hàng</Link>
       <p>{dateText(order.created_at)}</p>

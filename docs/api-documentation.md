@@ -120,3 +120,9 @@ Kiểm tra lượt dùng (409 kèm thông báo tiếng Việt): mã không tồn
 - Đơn đã thu tiền (`payment_status = PAID`): `order_status = REFUNDED`, `payment_status = REFUNDED`, các lần thanh toán `SUCCESS` chuyển `REFUNDED`.
 - Đơn COD đã giao nhưng chưa thu tiền: `order_status = CANCELLED`, không có khoản hoàn.
 - Cả hai trường hợp: cộng lại tồn kho từng sản phẩm, trả lại lượt dùng mã giảm giá, ghi lịch sử đơn. Gọi lại lần hai trả kết quả cũ, không hoàn kho thêm. Đơn hoàn không tính vào doanh thu.
+
+### Quy trình xác nhận đơn và mã đơn
+
+- **Mã đơn** dài 20 ký tự: `YP` + 6 ký tự ngẫu nhiên + `HHmm` + `ddMMyyyy` (giờ phút rồi ngày tháng năm của đơn, không có `/` và `:`), ví dụ `YPN6CDWW211414122026`. Đơn cũ giữ mã cũ.
+- **Thanh toán khi nhận hàng (COD):** đơn tạo ở `PENDING_CONFIRMATION`, chờ **Manager hoặc Admin** xác nhận bằng `PATCH /management/orders/:id/status` với `CONFIRMED`; các bước sau hai vai trò đều làm được. Lịch sử ghi "Admin cập nhật đơn" hoặc "Manager cập nhật đơn".
+- **Thanh toán online mô phỏng** (khi `ENABLE_MOCK_PAYMENT=true`): `POST /orders` tạo đơn đã thanh toán (`payment_status = PAID`, giao dịch `SUCCESS`) và chuyển luôn sang `PROCESSING` (Đang chuẩn bị), lịch sử ghi "tự động xác nhận". Giao diện khách hiện "Đặt hàng thành công". Cổng mô phỏng của Manager (đơn `PENDING_PAYMENT` cũ) khi cho kết quả thành công cũng chuyển thẳng sang `PROCESSING`.

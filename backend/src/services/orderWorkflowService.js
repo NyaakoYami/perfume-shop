@@ -17,7 +17,7 @@ const detail = (id) => withTransaction(async (db) => {
   return order;
 });
 
-const change = (id, status, actorId) => withTransaction(async (db) => {
+const change = (id, status, actor) => withTransaction(async (db) => {
   const order = await model.lock(db, id);
   if (!order) fail(404, "Không tìm thấy đơn hàng");
   if (order.order_status === status) return { id, order_status: status };
@@ -28,7 +28,8 @@ const change = (id, status, actorId) => withTransaction(async (db) => {
     order.payment_status !== "PAID") fail(409, "Đơn chưa thanh toán");
 
   await model.change(db, id, status);
-  await model.history(db, order, status, actorId, "Manager cập nhật đơn");
+  await model.history(db, order, status, actor.id,
+    actor.role === "ADMIN" ? "Admin cập nhật đơn" : "Manager cập nhật đơn");
   return { id, order_status: status };
 });
 
