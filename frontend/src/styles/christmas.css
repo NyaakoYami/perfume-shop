@@ -36,18 +36,16 @@ a.hero-print-mat:hover { transform: translateY(-4px); }
 .hero-print .product-price.is-sale strong { color: var(--color-gold); }
 .hero-print .product-price del { color: var(--color-night-muted); }
 
-/* Snow: the hero's moving air. Still, in place, when motion is reduced. */
-.snow { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.snow span {
-  position: absolute; border-radius: 50%; background: var(--color-snow);
-  animation-name: snow-fall; animation-timing-function: linear; animation-iteration-count: infinite;
+/* Tuyết rơi toàn trang (canvas) và nút bật/tắt. */
+.snowfall { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 900; pointer-events: none; }
+.snow-toggle {
+  position: fixed; left: var(--space-md); bottom: var(--space-md); z-index: 901;
+  padding: var(--space-2xs) var(--space-sm); font-size: var(--text-sm); cursor: pointer;
+  color: var(--color-ink); background: rgba(255, 255, 255, .92); border: 1px solid var(--color-line, #cfd6dd);
+  border-radius: 999px; box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
 }
-@keyframes snow-fall {
-  from { transform: translate3d(0, -110svh, 0); }
-  to { transform: translate3d(var(--drift, 0), 10svh, 0); }
-}
+.snow-toggle:focus-visible { outline: 2px solid var(--color-signal, #1d6b57); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
-  .snow span { animation: none !important; }
   a.hero-print-mat:hover { transform: none; }
 }
 

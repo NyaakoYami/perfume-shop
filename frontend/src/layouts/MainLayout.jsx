@@ -1,6 +1,7 @@
 import { Outlet, useLocation } from "react-router-dom";
 import SiteHeader from "../components/common/SiteHeader";
 import SiteFooter from "../components/common/SiteFooter";
+import SnowFall from "../components/common/SnowFall";
 
 // Trang chủ dùng các dải tràn lề nên tự đặt container cho từng phần;
 // các trang còn lại nằm trong một container chung.
@@ -17,6 +18,7 @@ const MainLayout = () => {
         {flush ? <Outlet /> : <div className="container"><Outlet /></div>}
       </main>
       <SiteFooter />
+      <SnowFall />
     </div>
   );
 };
