@@ -91,4 +91,22 @@ const previewBody = (body) => {
   return { code: code(body.code), cart_item_ids: ids };
 };
 
-module.exports = { couponBody, previewBody, code, page, UNLIMITED };
+// Chỉnh nhanh: remaining (số nguyên ≥ 0) và/hoặc status.
+const adjustBody = (body) => {
+  object(body, ["remaining", "status"], []);
+  const result = {};
+  if (body.remaining !== undefined) {
+    if (!Number.isInteger(body.remaining) || body.remaining < 0 || body.remaining > 2147483647) {
+      fail(400, "Số lượng còn lại phải là số nguyên từ 0 trở lên");
+    }
+    result.remaining = body.remaining;
+  }
+  if (body.status !== undefined) {
+    if (!["ACTIVE", "INACTIVE"].includes(body.status)) fail(400, "Trạng thái không hợp lệ");
+    result.status = body.status;
+  }
+  if (Object.keys(result).length === 0) fail(400, "Cần số lượng còn lại hoặc trạng thái");
+  return result;
+};
+
+module.exports = { adjustBody, couponBody, previewBody, code, page, UNLIMITED };

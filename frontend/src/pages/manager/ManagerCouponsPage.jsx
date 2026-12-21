@@ -6,7 +6,7 @@ import { RequestError } from "../../components/products/CatalogUI";
 import { TextField, TextArea, SelectField, Field } from "../../components/manager/Fields";
 import useAccountRequest from "../../hooks/useAccountRequest";
 import useAccountAction from "../../hooks/useAccountAction";
-import { createCoupon, getManagementCoupons, updateCoupon } from "../../services/couponService";
+import { adjustCoupon, createCoupon, getManagementCoupons, updateCoupon } from "../../services/couponService";
 import { priceText } from "../../utils/catalogDisplay";
 import { couponInput } from "../../utils/orderTotals";
 import { couponFormToBody, couponToForm, emptyCouponForm, isUnlimited,
@@ -98,6 +98,65 @@ const statusText = (coupon) => {
   return Number(coupon.in_window) ? "Đang chạy" : "Ngoài thời gian";
 };
 
+// Một dòng trong bảng quản lý: chỉnh nhanh số lượng còn lại và trạng thái.
+const CouponRow = ({ coupon, onEdit, onChanged }) => {
+  const action = useAccountAction();
+  const limited = coupon.usage_limit !== null;
+  const initial = coupon.initial_usage_limit ?? coupon.usage_limit;
+  const max = limited ? Math.max(initial - coupon.used_count, 0) : 0;
+  const [remaining, setRemaining] = useState(limited ? String(coupon.remaining) : "");
+  const [error, setError] = useState("");
+  const disabled = action.busy || action.locked;
+
+  const run = async (body) => {
+    const outcome = await action.run((token) => adjustCoupon(coupon.id, body, token));
+    if (outcome?.ok) onChanged();
+  };
+
+  const saveRemaining = (event) => {
+    event.preventDefault();
+    const text = remaining.trim();
+    if (!/^\d+$/.test(text)) return setError("Nhập số nguyên từ 0 trở lên.");
+    if (Number(text) > max) return setError(`Tối đa ${max} (tổng ban đầu ${initial} trừ đã dùng ${coupon.used_count}).`);
+    setError("");
+    return run({ remaining: Number(text) });
+  };
+
+  const toggleTo = coupon.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
+
+  return (
+    <tr>
+      <td><strong>{coupon.code}</strong>
+        {coupon.description && <><br /><small>{coupon.description}</small></>}</td>
+      <td>{offerLabel(coupon)}</td>
+      <td className="num">{Number(coupon.min_order_amount) > 0 ? priceText(coupon.min_order_amount) : "Không"}</td>
+      <td className="num">{coupon.used_count}
+        {limited ? ` / ${initial}` : " / không giới hạn"}
+        <br /><small>{isUnlimited(coupon.usage_per_user) ? "Mỗi khách: không giới hạn"
+          : `Mỗi khách: ${coupon.usage_per_user}`}</small></td>
+      <td>
+        {limited ? (
+          <form className="coupon-stock" onSubmit={saveRemaining}>
+            <input inputMode="numeric" value={remaining} disabled={disabled}
+              aria-label={`Số lượng còn lại của ${coupon.code}`}
+              onChange={(event) => setRemaining(event.target.value)} />
+            <button type="submit" disabled={disabled}>Lưu</button>
+            <small>Tối đa {max}</small>
+          </form>
+        ) : <small>Không giới hạn</small>}
+        {error && <p role="alert">{error}</p>}
+        {action.message && <p role="alert">{action.message}</p>}
+      </td>
+      <td>{dateText(coupon.start_date)} đến {dateText(coupon.end_date)}</td>
+      <td>{statusText(coupon)}
+        <br /><button type="button" disabled={disabled} onClick={() => run({ status: toggleTo })}>
+          {coupon.status === "ACTIVE" ? "Tạm ngưng" : "Bật lại"}</button></td>
+      <td><button type="button" onClick={() => onEdit(coupon)}>Sửa</button>
+        {action.locked && <button type="button" onClick={onChanged}>Tải lại</button>}</td>
+    </tr>
+  );
+};
+
 const ManagerCouponsPage = () => {
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState(null);
@@ -113,32 +172,23 @@ const ManagerCouponsPage = () => {
         description="Mã giảm trên tiền hàng trước VAT 8%. Khách nhập mã khi đặt hàng, Manager có thể áp hoặc gỡ mã khi sửa đơn." />
       {loading && <p role="status">Đang tải mã giảm giá…</p>}
       {error && <RequestError retry={retry} />}
-      {data && data.items.length === 0 && <p>Chưa có mã giảm giá.</p>}
+      <h2>Quản lý mã giảm giá</h2>
+      {data && data.items.length === 0 && <p>Chưa có mã giảm giá. Hãy tạo mã ở form bên dưới.</p>}
       {data && data.items.length > 0 && (
         <div className="table-scroll">
           <table className="data-table">
             <thead><tr>
               <th scope="col">Mã</th><th scope="col">Ưu đãi</th>
               <th scope="col" className="num">Đơn tối thiểu</th>
-              <th scope="col" className="num">Đã dùng</th>
+              <th scope="col" className="num">Đã dùng / tổng</th>
+              <th scope="col">Còn lại</th>
               <th scope="col">Hiệu lực</th><th scope="col">Trạng thái</th>
               <th scope="col"><span className="visually-hidden">Thao tác</span></th>
             </tr></thead>
             <tbody>
               {data.items.map((coupon) => (
-                <tr key={coupon.id}>
-                  <td><strong>{coupon.code}</strong>
-                    {coupon.description && <><br /><small>{coupon.description}</small></>}</td>
-                  <td>{offerLabel(coupon)}</td>
-                  <td className="num">{Number(coupon.min_order_amount) > 0 ? priceText(coupon.min_order_amount) : "Không"}</td>
-                  <td className="num">{coupon.used_count}
-                    {coupon.usage_limit === null ? " / không giới hạn" : ` / ${coupon.usage_limit}`}
-                    <br /><small>{isUnlimited(coupon.usage_per_user) ? "Mỗi khách: không giới hạn"
-                      : `Mỗi khách: ${coupon.usage_per_user}`}</small></td>
-                  <td>{dateText(coupon.start_date)} đến {dateText(coupon.end_date)}</td>
-                  <td>{statusText(coupon)}</td>
-                  <td><button type="button" onClick={() => edit(coupon)}>Sửa</button></td>
-                </tr>
+                <CouponRow key={`${coupon.id}:${coupon.usage_limit}:${coupon.status}`} coupon={coupon}
+                  onEdit={edit} onChanged={retry} />
               ))}
             </tbody>
           </table>

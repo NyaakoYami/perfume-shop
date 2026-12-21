@@ -52,8 +52,33 @@ const create = (body) => withTransaction(async (db) => {
 
 const edit = (id, body) => withTransaction(async (db) => {
   if (!await model.lockById(db, id)) fail(404, "Không tìm thấy mã giảm giá");
+  const used = await model.used(db, id, 0);
+  if (body.usage_limit !== null && body.usage_limit < used.total) {
+    fail(409, `Tổng lượt không được nhỏ hơn số lượt đã dùng (${used.total})`);
+  }
   await model.update(db, id, body);
   return { id };
 });
 
-module.exports = { apply, reapply, available, preview, list, create, edit };
+// Đổi số lượt còn lại (không vượt tổng ban đầu − đã dùng) và/hoặc trạng thái.
+const adjust = (id, body) => withTransaction(async (db) => {
+  const coupon = await model.lockById(db, id);
+  if (!coupon) fail(404, "Không tìm thấy mã giảm giá");
+  const change = { status: body.status };
+  if (body.remaining !== undefined) {
+    if (coupon.usage_limit === null) {
+      fail(409, "Mã không giới hạn lượt dùng nên không có số lượng còn lại");
+    }
+    const used = await model.used(db, id, 0);
+    const initial = coupon.initial_usage_limit ?? coupon.usage_limit;
+    const max = Math.max(initial - used.total, 0);
+    if (body.remaining > max) {
+      fail(409, `Số lượng còn lại tối đa là ${max} (tổng ban đầu ${initial}, đã dùng ${used.total})`);
+    }
+    change.usage_limit = used.total + body.remaining;
+  }
+  await model.adjust(db, id, change);
+  return { id };
+});
+
+module.exports = { apply, reapply, available, preview, list, create, edit, adjust };

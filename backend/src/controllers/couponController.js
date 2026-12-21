@@ -26,4 +26,9 @@ const edit = async (req, res) => {
   res.json({ success: true, data });
 };
 
-module.exports = { available, preview, list, create, edit };
+const adjust = async (req, res) => {
+  const data = await service.adjust(parseId(req.params.id), v.adjustBody(req.body));
+  res.json({ success: true, data });
+};
+
+module.exports = { available, preview, list, create, edit, adjust };

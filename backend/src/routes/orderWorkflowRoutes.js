@@ -13,6 +13,7 @@ router.get("/overview", asyncRoute(stats.managerOverview));
 router.get("/coupons", asyncRoute(coupons.list));
 router.post("/coupons", asyncRoute(coupons.create));
 router.put("/coupons/:id", asyncRoute(coupons.edit));
+router.patch("/coupons/:id", asyncRoute(coupons.adjust));
 router.get("/orders", asyncRoute(orders.list));
 router.get("/orders/:id", asyncRoute(orders.detail));
 router.put("/orders/:id/items", asyncRoute(orders.editItems));
