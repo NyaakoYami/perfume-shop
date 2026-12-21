@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import Snow from "../components/common/Snow";
 import ProductCard from "../components/products/ProductCard";
 import { Price } from "../components/products/CatalogUI";
 import { getBrands, getCategories, getSaleProducts } from "../services/discoveryService";
@@ -38,7 +37,6 @@ const HomePage = () => {
   return (
     <>
       <section className="home-hero" aria-labelledby="hero-heading">
-        <Snow />
         <div className="container home-hero-grid">
           <div className="home-hero-text">
             <h1 id="hero-heading">Giáng sinh ấm áp cùng mùi hương dành riêng cho bạn</h1>
